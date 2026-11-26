@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="A spoiler-free boss skill tree for Demon's Souls, Dark Souls I–III, Bloodborne, Sekiro, Elden Ring and Nightreign. Your progress stays on your own device.">
+<meta name="theme-color" content="#0d0d09">
+<meta name="application-name" content="Boss Tracker">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Boss Tracker">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Soulsborne Boss Tracker">
+<meta property="og:description" content="Track every FromSoftware boss on a spoiler-free skill tree. Your progress stays on your own device.">
+<script>/* Install manifest only when hosted: browsers refuse to read it from file:// and log an error. */
+(function () { if (/^https?:$/.test(location.protocol)) { var m = document.createElement('link'); m.rel = 'manifest'; m.href = 'manifest.webmanifest'; document.head.appendChild(m); } })();</script>
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Soulsborne Boss Tracker · Chronicle of the Fallen</title>
+<style>
+/* =========================================================
+   Base tokens
+   ========================================================= */
+:root{
+  --font-title:"Cinzel","Trajan Pro","Optima","Palatino Linotype","Book Antiqua",Palatino,"URW Palladio L",Georgia,serif;
+  --font-serif:"Palatino Linotype","Book Antiqua",Palatino,"URW Palladio L",Georgia,"Times New Roman",serif;
+  --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --radius:4px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --danger:#e6a090;
+  --danger-line:rgba(214,96,74,.5);
+  --danger-bg:rgba(214,96,74,.12);
+  --ev:#8f7dff;--ev-glow:rgba(143,125,255,.35);
+
+  /* default theme = Demon's Souls */
+  --bg:#0d0d09;--bg2:#1c1a12;--sky:rgba(150,146,96,.16);--deep:rgba(92,72,50,.22);
+  --surface:rgba(30,29,22,.82);--surface-solid:#1d1c15;--surface-hi:rgba(52,50,36,.6);
+  --line:#3b3829;--text:#e6e2d3;--title:#efeadb;--muted:#a8a38e;
+  --accent:#b0aa72;--accent-deep:#7f7a4c;--accent2:#7a6249;--accent-ink:#15140d;
+  --glow:rgba(176,170,114,.38);--glow-soft:rgba(176,170,114,.16);
+  --fog:rgba(150,150,130,.10);--mote:rgba(200,196,160,.55);
+}
+
+/* =========================================================
+   Game themes (palettes from the PRD)
+   ========================================================= */
+/* Demon's Souls: muted olive, dark brown, stone grey */
+body[data-game="des"]{
+  --bg:#0d0d09;--bg2:#1c1a12;--sky:rgba(150,146,96,.16);--deep:rgba(92,72,50,.24);
+  --surface:rgba(30,29,22,.84);--surface-solid:#1d1c15;--surface-hi:rgba(58,54,38,.6);
+  --line:#3b3829;--text:#e6e2d3;--title:#efeadb;--muted:#a8a38e;
+  --accent:#b0aa72;--accent-deep:#7f7a4c;--accent2:#7a6249;--accent-ink:#15140d;
+  --glow:rgba(176,170,114,.36);--glow-soft:rgba(176,170,114,.15);
+  --fog:rgba(150,150,135,.11);--mote:rgba(205,200,170,.5);
+}
+/* Dark Souls: earthy browns, charcoal, slate blue, rusty orange */
+body[data-game="ds1"]{
+  --bg:#0e0c0a;--bg2:#1f1914;--sky:rgba(207,111,51,.15);--deep:rgba(80,100,130,.22);
+  --surface:rgba(33,28,24,.84);--surface-solid:#211c18;--surface-hi:rgba(70,48,32,.55);
+  --line:#43372c;--text:#ece3d6;--title:#f3e7d4;--muted:#ae9f8d;
+  --accent:#cf6f33;--accent-deep:#93461b;--accent2:#5d7591;--accent-ink:#170d06;
+  --glow:rgba(207,111,51,.4);--glow-soft:rgba(207,111,51,.15);
+  --fog:rgba(140,120,100,.09);--mote:rgba(255,150,80,.75);--kicker:#86a0bf;
+}
+/* Dark Souls II: burnt orange, brown, muted teal, stone grey */
+body[data-game="ds2"]{
+  --bg:#0c0d0d;--bg2:#1b1815;--sky:rgba(216,117,50,.12);--deep:rgba(79,138,132,.22);
+  --surface:rgba(30,29,27,.84);--surface-solid:#1e1d1b;--surface-hi:rgba(48,62,60,.55);
+  --line:#3d3a35;--text:#e9e5dd;--title:#f2ece2;--muted:#a9a49a;
+  --accent:#d87532;--accent-deep:#9a4c19;--accent2:#4f8a84;--accent-ink:#160b04;
+  --glow:rgba(216,117,50,.36);--glow-soft:rgba(79,138,132,.2);
+  --fog:rgba(110,140,136,.09);--mote:rgba(130,200,190,.55);--kicker:#74b3ab;
+}
+/* Bloodborne: near-black, cold grey, dark steel */
+body[data-game="bb"]{
+  --bg:#060709;--bg2:#111318;--sky:rgba(160,172,190,.10);--deep:rgba(60,68,80,.28);
+  --surface:rgba(20,23,28,.86);--surface-solid:#15181d;--surface-hi:rgba(46,52,62,.55);
+  --line:#2d323b;--text:#dfe3e9;--title:#eef1f5;--muted:#9aa2ad;
+  --accent:#bcc5d1;--accent-deep:#7d8794;--accent2:#4b5460;--accent-ink:#0b0d10;
+  --glow:rgba(188,197,209,.26);--glow-soft:rgba(188,197,209,.11);
+  --fog:rgba(140,150,165,.10);--mote:rgba(200,210,225,.42);
+}
+/* Dark Souls III: ash grey, charcoal, muted blue, ember */
+body[data-game="ds3"]{
+  --bg:#0c0c0d;--bg2:#1a1a1c;--sky:rgba(220,127,66,.12);--deep:rgba(97,117,140,.22);
+  --surface:rgba(29,29,32,.86);--surface-solid:#1d1d20;--surface-hi:rgba(62,57,54,.55);
+  --line:#3a3a3f;--text:#e7e5e2;--title:#f1eeea;--muted:#a8a5a0;
+  --accent:#dc7f42;--accent-deep:#9c4f1f;--accent2:#647a93;--accent-ink:#160b04;
+  --glow:rgba(220,127,66,.36);--glow-soft:rgba(220,127,66,.14);
+  --fog:rgba(150,148,145,.10);--mote:rgba(255,140,70,.75);--kicker:#8fa5bd;
+}
+/* Sekiro: dark steel, muted blue, warm brown, parchment */
+body[data-game="sekiro"]{
+  --bg:#0b0d0f;--bg2:#171b20;--sky:rgba(220,202,160,.10);--deep:rgba(86,112,140,.26);
+  --surface:rgba(26,30,35,.86);--surface-solid:#1b1f24;--surface-hi:rgba(84,62,42,.45);
+  --line:#363e48;--text:#ede4d0;--title:#f3ead6;--muted:#ada692;
+  --accent:#dccaa0;--accent-deep:#a38f68;--accent2:#56708c;--accent-ink:#15110a;
+  --glow:rgba(220,202,160,.28);--glow-soft:rgba(86,112,140,.25);
+  --fog:rgba(140,155,175,.09);--mote:rgba(230,215,180,.5);--kicker:#8aa4c0;
+}
+/* Elden Ring: deep charcoal, muted gold, burgundy, silver */
+body[data-game="er"]{
+  --bg:#0c0b0c;--bg2:#1b1719;--sky:rgba(205,172,96,.14);--deep:rgba(122,46,58,.26);
+  --surface:rgba(29,25,27,.86);--surface-solid:#1d191b;--surface-hi:rgba(74,40,46,.45);
+  --line:#3e3532;--text:#ede7da;--title:#f6efdf;--muted:#b0a898;
+  --accent:#cdac60;--accent-deep:#93773a;--accent2:#8a3443;--accent-ink:#160f05;
+  --glow:rgba(205,172,96,.38);--glow-soft:rgba(205,172,96,.15);
+  --fog:rgba(200,180,140,.07);--mote:rgba(235,200,120,.65);
+}
+/* Nightreign: midnight blue, black, electric blue, moonlit silver */
+body[data-game="nr"]{
+  --bg:#04060d;--bg2:#0b1226;--sky:rgba(90,162,255,.15);--deep:rgba(30,50,110,.38);
+  --surface:rgba(13,19,38,.86);--surface-solid:#0e1429;--surface-hi:rgba(30,50,100,.45);
+  --line:#25304f;--text:#e2e8f3;--title:#f1f5fb;--muted:#9ba7be;
+  --accent:#5aa2ff;--accent-deep:#2d6fd1;--accent2:#c9d3e4;--accent-ink:#030814;
+  --glow:rgba(90,162,255,.42);--glow-soft:rgba(90,162,255,.16);
+  --fog:rgba(100,140,220,.08);--mote:rgba(200,220,255,.75);
+}
+
+/* =========================================================
+   Reset & base
+   ========================================================= */
+*,*::before,*::after{box-sizing:border-box}
+html{color-scheme:dark;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);overflow-x:hidden;
+  font:15px/1.55 var(--font-ui);-webkit-font-smoothing:antialiased;transition:background-color .6s ease;-webkit-tap-highlight-color:transparent}
+@supports (overflow:clip){body{overflow-x:clip}}
+body.modal-open{overflow:hidden}
+button,input,select{font:inherit;color:inherit;touch-action:manipulation}
+::selection{background:var(--glow);color:var(--title)}
+
+/* =========================================================
+   Atmosphere
+   ========================================================= */
+.atmos{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:
+    radial-gradient(120% 70% at 50% -12%,var(--sky) 0%,transparent 62%),
+    radial-gradient(70% 60% at 100% 105%,var(--deep) 0%,transparent 70%),
+    radial-gradient(60% 50% at -5% 80%,var(--deep) 0%,transparent 70%),
+    linear-gradient(180deg,var(--bg2) 0%,var(--bg) 68%)}
+.fog{position:absolute;inset:-25%;
+  background:
+    radial-gradient(38% 26% at 28% 42%,var(--fog),transparent 72%),
+    radial-gradient(32% 22% at 72% 64%,var(--fog),transparent 72%),
+    radial-gradient(28% 18% at 55% 20%,var(--fog),transparent 70%);
+  filter:blur(18px);animation:drift 70s ease-in-out infinite alternate}
+.fog.f2{animation-duration:110s;animation-direction:alternate-reverse;transform:scale(1.25);opacity:.8}
+@keyframes drift{from{transform:translate3d(-5%,1%,0)}to{transform:translate3d(5%,-3%,0)}}
+.grain{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(0,0,0,.72) 100%)}
+.motes{position:absolute;inset:0}
+.motes span{position:absolute;bottom:-12px;border-radius:50%;background:var(--mote);box-shadow:0 0 6px var(--mote);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:.85}85%{opacity:.5}100%{transform:translate3d(var(--dx,20px),-108vh,0);opacity:0}}
+.veil{position:fixed;inset:0;z-index:40;background:#000;opacity:0;pointer-events:none}
+.veil.play{animation:veil .55s ease}
+@keyframes veil{0%{opacity:0}35%{opacity:.55}100%{opacity:0}}
+
+/* =========================================================
+   Header & game tabs
+   ========================================================= */
+.topbar{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,rgba(0,0,0,.84),rgba(0,0,0,.6));padding-top:env(safe-area-inset-top);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);transition:border-color .6s}
+.topbar-inner{max-width:1180px;margin:0 auto;padding:12px max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-title);text-transform:uppercase;letter-spacing:.34em;font-size:11px;color:var(--muted)}
+.brand svg{width:16px;height:16px;color:var(--accent);flex:none}
+.brand .sub{opacity:.7;letter-spacing:.2em}
+.tabs{position:relative;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:6px -6px 0;padding:0 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;appearance:none;background:none;border:0;cursor:pointer;scroll-snap-align:center;color:var(--muted);font-family:var(--font-title);min-height:46px;
+  font-size:12.5px;letter-spacing:.15em;text-transform:uppercase;padding:12px 13px 14px;position:relative;white-space:nowrap;transition:color .25s}
+.tab::after{content:"";position:absolute;left:13px;right:13px;bottom:0;height:2px;background:var(--accent);transform:scaleX(0);transition:transform .35s var(--ease);box-shadow:0 0 12px var(--glow)}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{color:var(--title)}
+.tab[aria-selected="true"]::after{transform:scaleX(1)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:3px}
+
+/* =========================================================
+   Layout
+   ========================================================= */
+.page{position:relative;z-index:1}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.enter{animation:enter .6s var(--ease)}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.hero{text-align:center;padding:40px 0 24px}
+.sigil{width:42px;height:42px;color:var(--accent);opacity:.9;filter:drop-shadow(0 0 10px var(--glow))}
+.realm{font-family:var(--font-title);text-transform:uppercase;letter-spacing:.48em;font-size:11.5px;color:var(--kicker,var(--accent));margin-top:10px;padding-left:.48em}
+.game-title{font-family:var(--font-title);font-weight:400;text-transform:uppercase;letter-spacing:.16em;padding-left:.16em;
+  font-size:clamp(30px,6vw,60px);line-height:1.06;margin:10px 0 8px;color:var(--title);text-shadow:0 0 30px var(--glow),0 2px 0 rgba(0,0,0,.6)}
+.edition{font-family:var(--font-title);text-transform:uppercase;letter-spacing:.26em;font-size:11px;color:var(--muted);padding-left:.26em}
+.divider{display:flex;align-items:center;gap:14px;justify-content:center;color:var(--accent);margin:16px auto 12px;max-width:440px}
+.divider::before,.divider::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--accent))}
+.divider::after{transform:scaleX(-1)}
+.divider i{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--accent);box-shadow:0 0 10px var(--glow)}
+.tagline{font-family:var(--font-serif);font-style:italic;color:var(--muted);max-width:600px;margin:0 auto;font-size:16.5px;line-height:1.6}
+
+/* Panels & controls */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 12px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.035)}
+.runbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 18px;padding:16px 18px}
+.run-pick{display:flex;flex-direction:column;gap:6px;flex:1 1 280px;min-width:0}
+.label,.runbar label,.form-row label{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.select-row{display:flex;align-items:center;gap:10px;min-width:0}
+.select-wrap{position:relative;flex:1;min-width:0}
+.select-wrap::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);pointer-events:none}
+select,input{background:rgba(0,0,0,.38);border:1px solid var(--line);border-radius:3px;color:var(--text);padding:10px 12px;min-height:44px;width:100%;transition:border-color .2s,box-shadow .2s}
+select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;text-overflow:ellipsis}
+select option{background:#121212;color:#eee}
+select:focus,input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--glow-soft)}
+input[type="number"]{font-variant-numeric:tabular-nums}
+.cycle-badge{flex:none;font-family:var(--font-title);font-size:13px;letter-spacing:.14em;color:var(--accent);border:1px solid var(--accent);padding:8px 11px;border-radius:3px;
+  box-shadow:0 0 14px var(--glow-soft),inset 0 0 10px var(--glow-soft);white-space:nowrap;max-width:14ch;overflow:hidden;text-overflow:ellipsis}
+.run-actions{display:flex;flex-wrap:wrap;gap:8px}
+
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;font:600 11.5px/1 var(--font-ui);letter-spacing:.14em;text-transform:uppercase;
+  padding:12px 15px;border-radius:3px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--text);cursor:pointer;
+  transition:border-color .2s,background-color .2s,box-shadow .25s,transform .1s,color .2s;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.btn:hover{border-color:var(--accent);background:rgba(255,255,255,.05)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:linear-gradient(180deg,var(--accent),var(--accent-deep));color:var(--accent-ink);border-color:transparent;box-shadow:0 0 20px var(--glow),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.primary:hover{box-shadow:0 0 30px var(--glow),inset 0 1px 0 rgba(255,255,255,.3);filter:brightness(1.06)}
+.btn.danger{color:var(--danger);border-color:var(--danger-line)}
+.btn.danger:hover{background:var(--danger-bg);border-color:var(--danger)}
+.btn.danger-fill{background:linear-gradient(180deg,#b9553f,#8a3424);color:#fff3ef;border-color:transparent;box-shadow:0 0 18px rgba(200,80,60,.3)}
+.btn.danger-fill:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn.small{min-height:34px;padding:9px 12px;font-size:10.5px}
+.btn svg{width:13px;height:13px;flex:none}
+
+/* View tabs, progress, legend, region chips */
+.views{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 0}
+.view{appearance:none;cursor:pointer;text-align:left;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:3px;padding:10px 16px;color:var(--muted);
+  transition:border-color .2s,color .2s,box-shadow .25s;display:flex;gap:10px;align-items:baseline;font-family:var(--font-title);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.view:hover{color:var(--text)}
+.view[aria-selected="true"]{color:var(--title);border-color:var(--accent);box-shadow:inset 0 0 18px var(--glow-soft),0 0 14px var(--glow-soft)}
+.view:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.view .n{font-family:var(--font-ui);font-size:12px;letter-spacing:0;color:var(--muted);font-variant-numeric:tabular-nums}
+.progress{display:flex;align-items:center;gap:14px 18px;margin:22px 2px 6px;flex-wrap:wrap}
+.progress .count{font-family:var(--font-title);font-size:24px;letter-spacing:.06em;color:var(--title);font-variant-numeric:tabular-nums;white-space:nowrap}
+.progress .count small{font-size:12px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase;margin-left:8px}
+.progress .avail{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+.bar{flex:1 1 180px;height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;min-width:120px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));box-shadow:0 0 12px var(--glow);transition:width .7s var(--ease)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 2px 0;font-size:11.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.lg{display:inline-block;width:14px;height:10px;border:1px solid var(--line);border-radius:2px}
+.lg.av{border-color:var(--accent);box-shadow:0 0 8px var(--glow)}
+.lg.df{border-color:var(--accent-deep);background:var(--surface-hi)}
+.lg.se{border-style:dashed;opacity:.8}
+.lg.op{border-radius:7px}
+.lg.ev{border-color:var(--ev);box-shadow:0 0 8px var(--ev-glow);background:#07081a}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:16px -2px 0;padding:2px 2px 4px;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;appearance:none;cursor:pointer;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--muted);border-radius:20px;padding:7px 12px;font-size:11.5px;letter-spacing:.06em;white-space:nowrap;transition:border-color .2s,color .2s}
+.chip:hover,.chip:focus-visible{color:var(--title);border-color:var(--accent);outline:none}
+.chip b{font-weight:600;color:var(--text);margin-left:6px;font-variant-numeric:tabular-nums}
+.chip.has-av{border-color:var(--accent-deep)}
+
+/* =========================================================
+   Skill tree
+   ========================================================= */
+.tsec{margin:30px 0 0;scroll-margin-top:calc(118px + env(safe-area-inset-top))}
+.tsec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:0 2px 10px;border-bottom:1px solid var(--line);position:relative}
+.tsec-head::after{content:"";position:absolute;left:0;bottom:-1px;width:90px;height:1px;background:var(--accent);box-shadow:0 0 10px var(--glow)}
+.tsec-head h3{font-family:var(--font-title);font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:17px;margin:0;color:var(--title)}
+.tsec-head p{margin:3px 0 0;font-size:13px;color:var(--muted);font-family:var(--font-serif);font-style:italic}
+.tsec-count{font-size:12px;color:var(--muted);letter-spacing:.08em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tsec-count b{font-family:var(--font-title);font-size:16px;font-weight:400;color:var(--title);margin-right:4px}
+.tsec-count .av{color:var(--accent);margin-left:8px}
+.tscroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:4px 0 8px;overscroll-behavior-x:contain}
+.tscroll::-webkit-scrollbar{height:8px}
+.tscroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.tree{position:relative;margin:0 auto}
+.trunk{position:absolute;border-radius:14px;pointer-events:none;
+  background:linear-gradient(180deg,transparent,var(--glow-soft) 60px,var(--glow-soft) calc(100% - 60px),transparent);opacity:.45}
+.links{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.lk{fill:none;stroke:var(--line);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.95;transition:stroke .4s}
+.lk.trunkline{stroke-width:3.2}
+.lk.sec{stroke-dasharray:3 6;stroke-width:1.6;opacity:.7}
+.lk.lit{stroke:var(--accent-deep)}
+.lk.open{stroke:var(--accent);filter:drop-shadow(0 0 4px var(--glow))}
+.lk.done{stroke:var(--accent);opacity:.7}
+.lk.fresh{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s var(--ease) .15s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.stub{position:absolute;transform:translateX(-50%);font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap;pointer-events:none;
+  display:flex;align-items:center;gap:6px;opacity:.85}
+.stub::before{content:"";width:6px;height:6px;transform:rotate(45deg);border:1px solid var(--accent-deep)}
+
+.node{position:absolute;display:flex;flex-direction:column;justify-content:space-between;gap:3px;padding:9px 11px 10px;text-align:left;
+  border:1px solid var(--line);border-radius:5px;background:linear-gradient(165deg,var(--surface-solid),var(--bg) 85%);color:var(--text);cursor:pointer;
+  box-shadow:0 10px 26px rgba(0,0,0,.45);transition:transform .18s var(--ease),box-shadow .25s,border-color .25s;-webkit-tap-highlight-color:transparent;overflow:hidden;isolation:isolate}
+.node:hover{transform:translateY(-2px)}
+.node:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.node.t-opt{border-radius:16px}
+.node.t-main::after{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--line)}
+.n-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:600;line-height:1.2}
+.n-no{font-variant-numeric:tabular-nums;white-space:nowrap}
+.n-tag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-tag .g{font-size:10px;margin-right:4px;color:var(--accent)}
+.n-name{font-family:var(--font-serif);font-size:15px;line-height:1.17;color:var(--title);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.n-loc{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.n-cta{align-self:flex-start;font-size:9.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:5px 9px;border-radius:3px;line-height:1.2;
+  background:linear-gradient(180deg,var(--accent),var(--accent-deep));color:var(--accent-ink);box-shadow:0 0 12px var(--glow)}
+.n-done{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;line-height:1.3}
+.n-done svg{width:12px;height:12px;flex:none}
+
+/* States */
+.node.st-available{border-color:var(--accent);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 22px var(--glow-soft),0 10px 26px rgba(0,0,0,.45)}
+.node.st-available.t-main::after{background:var(--accent);box-shadow:0 0 8px var(--glow)}
+.node.st-available.t-main::before{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:inset 0 0 22px var(--glow-soft),0 0 26px var(--glow);opacity:.35;z-index:-1;animation:breathe 4.5s ease-in-out infinite}
+@keyframes breathe{50%{opacity:1}}
+.node.st-defeated{border-color:var(--accent-deep);background:linear-gradient(165deg,var(--surface-hi),var(--surface-solid) 75%)}
+.node.st-defeated .n-name{color:var(--text)}
+.node.st-defeated.t-main::after{background:var(--accent-deep)}
+.node.st-defeated .seal-mark{position:absolute;right:-14px;bottom:-14px;width:58px;height:58px;border-radius:50%;border:1px solid var(--accent-deep);opacity:.35;pointer-events:none}
+.node.st-sealed{align-items:center;justify-content:center;gap:6px;text-align:center;border-style:dashed;cursor:help;color:var(--muted);opacity:.82;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 7px,transparent 7px 14px),rgba(0,0,0,.42);box-shadow:none}
+.node.st-sealed:hover{opacity:1}
+.node.st-sealed .s-no{font-family:var(--font-title);font-size:15px;letter-spacing:.1em;color:var(--text)}
+.node.st-sealed .s-lock svg{width:15px;height:15px;opacity:.7}
+.node.st-sealed .s-txt{font-size:9.5px;letter-spacing:.24em;text-transform:uppercase}
+.pips{display:flex;gap:5px;justify-content:center}
+.pips i{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--muted);opacity:.8}
+.pips i.on{background:var(--accent);border-color:var(--accent);box-shadow:0 0 6px var(--glow);opacity:1}
+.node.fin{border-width:2px}
+.node.fin.st-available{box-shadow:0 0 30px var(--glow),0 10px 26px rgba(0,0,0,.45)}
+/* Everdark variants (Nightreign) */
+.node.ev{background:radial-gradient(120% 90% at 20% 0%,rgba(143,125,255,.22),#05060f 70%);border-color:rgba(143,125,255,.55)}
+.node.ev .n-tag{color:var(--ev)}
+.node.ev .n-tag .g{color:var(--ev)}
+.node.ev.st-available{border-color:var(--ev);box-shadow:0 0 22px var(--ev-glow),0 10px 26px rgba(0,0,0,.5)}
+.node.ev.st-defeated{border-color:rgba(143,125,255,.7);background:radial-gradient(120% 90% at 20% 0%,rgba(143,125,255,.3),#0b0c1f 75%)}
+.node.ev.st-defeated .n-done{color:#c3b9ff}
+.node.ev.st-sealed{border-color:rgba(143,125,255,.45)}
+.node.ev .n-cta{background:linear-gradient(180deg,#a596ff,#6b58e8);color:#05060f;box-shadow:0 0 12px var(--ev-glow)}
+/* Unlock animation */
+.node.fresh{animation:unseal 1.3s var(--ease) both}
+@keyframes unseal{0%{opacity:0;filter:blur(8px);transform:scale(.94)}55%{opacity:1;filter:none;box-shadow:0 0 46px var(--glow)}100%{transform:none}}
+.node.just-defeated{animation:felled 1.1s var(--ease)}
+@keyframes felled{0%{box-shadow:0 0 0 0 var(--glow)}40%{box-shadow:0 0 40px 6px var(--glow)}100%{}}
+
+/* Completion / empty */
+.complete,.empty{text-align:center;padding:34px 22px;margin:22px 0 0}
+.complete h3,.empty h3{font-family:var(--font-title);font-weight:400;letter-spacing:.16em;text-transform:uppercase;font-size:20px;margin:0 0 8px;color:var(--title);text-shadow:0 0 22px var(--glow)}
+.complete p,.empty p{margin:0 auto 18px;color:var(--muted);font-family:var(--font-serif);font-style:italic;font-size:16px;max-width:520px}
+
+/* Footer */
+.foot{margin-top:56px;text-align:center;font-size:12px;color:var(--muted);letter-spacing:.06em;opacity:.9}
+.foot .warn{color:var(--danger);display:block;margin-top:6px}
+.foot .note{display:block;margin-top:6px;color:var(--accent)}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--glow);margin-right:8px;vertical-align:1px}
+
+/* =========================================================
+   Modal
+   ========================================================= */
+.modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.68);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  display:grid;place-items:center;padding:18px;animation:fade .2s ease;overflow:auto}
+@keyframes fade{from{opacity:0}}
+.modal{width:min(500px,100%);background:var(--surface-solid);border:1px solid var(--line);border-top:2px solid var(--accent);border-radius:var(--radius);
+  box-shadow:0 30px 90px rgba(0,0,0,.65),0 0 46px var(--glow-soft);padding:26px 24px 22px;animation:modalIn .3s var(--ease);position:relative}
+@keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.985)}}
+@keyframes sheetIn{from{opacity:.4;transform:translateY(48px)}}
+.modal:focus{outline:none}
+.modal h2{font-family:var(--font-title);font-weight:400;letter-spacing:.16em;text-transform:uppercase;font-size:17px;margin:0;color:var(--title)}
+.modal .sub{font-family:var(--font-serif);font-size:20px;color:var(--accent);margin:6px 0 4px;line-height:1.3;overflow-wrap:anywhere}
+.modal .subloc{font-size:13px;color:var(--muted);margin:0 0 18px}
+.modal p.msg{color:var(--muted);margin:12px 0 0;font-size:15px;line-height:1.6}
+.modal p.msg strong{color:var(--text);font-weight:600}
+.modal ul.reqs{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.modal ul.reqs li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:3px;background:rgba(0,0,0,.2);font-size:14px}
+.modal ul.reqs li .st{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.modal ul.reqs li.ok .st{color:var(--accent)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-row{display:flex;flex-direction:column;gap:7px;min-width:0}
+.span2{grid-column:1/-1}
+.hint{font-size:12.5px;color:var(--muted)}
+.readonly{display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 12px;border:1px dashed var(--line);border-radius:3px;color:var(--text);background:rgba(0,0,0,.18)}
+.readonly .cyc{color:var(--accent);font-family:var(--font-title);letter-spacing:.1em;font-size:13px}
+.err{color:var(--danger);font-size:13.5px;min-height:1.2em;margin:14px 0 0}
+.modal-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.modal-actions .spacer{flex:1}
+[hidden]{display:none!important}
+
+/* Toast & victory banner */
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:70;transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  background:var(--surface-solid);border:1px solid var(--accent);color:var(--text);padding:12px 18px;border-radius:3px;max-width:min(560px,calc(100% - 32px));
+  font-family:var(--font-serif);font-size:15px;letter-spacing:.02em;box-shadow:0 0 26px var(--glow),0 12px 30px rgba(0,0,0,.5);transition:opacity .3s,transform .3s var(--ease);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.victory{position:fixed;left:0;right:0;top:38%;z-index:45;pointer-events:none;display:grid;place-items:center;opacity:0;padding:26px 16px;
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.72) 22%,rgba(0,0,0,.72) 78%,transparent)}
+.victory span{font-family:var(--font-title);text-transform:uppercase;letter-spacing:.3em;padding-left:.3em;font-size:clamp(24px,5vw,46px);color:var(--accent);text-shadow:0 0 24px var(--glow),0 0 2px var(--accent);text-align:center}
+.victory.play{animation:victory 2.3s ease forwards}
+.victory.play span{animation:victoryText 2.3s ease forwards}
+@keyframes victory{0%{opacity:0}18%{opacity:1}72%{opacity:1}100%{opacity:0}}
+@keyframes victoryText{0%{letter-spacing:.5em;filter:blur(6px)}25%{letter-spacing:.3em;filter:none}100%{letter-spacing:.34em}}
+
+/* =========================================================
+   App chrome: install pill, menu, sheets, tree scroll hints
+   ========================================================= */
+.brand .grow{flex:1}
+.brand .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.icon-btn{appearance:none;flex:none;display:inline-grid;place-items:center;width:40px;height:40px;margin:-10px -8px -10px 0;border-radius:50%;border:1px solid transparent;background:none;color:var(--muted);cursor:pointer;transition:color .2s,border-color .2s,background-color .2s}
+.icon-btn:hover,.icon-btn:focus-visible{color:var(--title);border-color:var(--line);background:rgba(255,255,255,.04);outline:none}
+.icon-btn svg{width:19px;height:19px}
+.pill{appearance:none;flex:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;margin:-8px 0;border-radius:15px;border:1px solid var(--accent-deep);background:rgba(0,0,0,.35);color:var(--accent);
+  font:600 10.5px/1 var(--font-ui);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 12px var(--glow-soft)}
+.pill:hover,.pill:focus-visible{border-color:var(--accent);color:var(--title);outline:none}
+.pill svg{width:12px;height:12px}
+.tscroll-wrap{position:relative}
+.tscroll-wrap::before,.tscroll-wrap::after{content:"";position:absolute;top:0;bottom:8px;width:30px;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s}
+.tscroll-wrap::before{left:0;background:linear-gradient(90deg,rgba(0,0,0,.65),transparent)}
+.tscroll-wrap::after{right:0;background:linear-gradient(270deg,rgba(0,0,0,.65),transparent)}
+.tscroll-wrap.fade-l::before,.tscroll-wrap.fade-r::after{opacity:1}
+.swipe-hint{display:none;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap;margin-left:10px}
+.tsec.scrollable .swipe-hint{display:inline}
+.menu-list{display:flex;flex-direction:column;gap:8px;margin:16px 0 0}
+.menu-item{appearance:none;display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 14px;border:1px solid var(--line);border-radius:6px;background:rgba(0,0,0,.22);color:var(--text);cursor:pointer;transition:border-color .2s,background-color .2s;min-height:58px}
+.menu-item:hover,.menu-item:focus-visible{border-color:var(--accent);background:rgba(255,255,255,.03);outline:none}
+.menu-item svg{width:20px;height:20px;flex:none;color:var(--accent)}
+.menu-item b{display:block;font-weight:600;font-size:14.5px;letter-spacing:.02em}
+.menu-item small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.4}
+.store-status{margin:16px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+ol.steps{margin:14px 0 0;padding-left:22px;color:var(--text);line-height:1.6;font-size:15px}
+ol.steps li{margin:6px 0}
+.stepper{display:flex;gap:8px;align-items:stretch}
+.stepper input{text-align:center;flex:1;min-width:0}
+.stepper .btn{min-width:50px;padding:0;font-size:20px;letter-spacing:0;font-weight:400}
+.copy-field{display:flex;gap:8px;margin-top:14px}
+.copy-field input{flex:1;min-width:0}
+.foot-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+@media (display-mode: standalone){ .install-only{display:none!important} }
+@media (pointer:coarse){
+  .btn{min-height:44px}
+  .btn.small{min-height:40px}
+  .chip{padding:10px 14px;font-size:12px}
+  .view{min-height:46px}
+}
+
+/* =========================================================
+   Responsive (mobile-first adjustments)
+   ========================================================= */
+@media (max-width:760px){
+  .hero{padding:30px 0 18px}
+  .tagline{font-size:15px}
+  .runbar{padding:14px}
+  .run-actions{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .run-actions .btn{padding-left:6px;padding-right:6px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 max(12px,env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  .topbar-inner{padding:9px max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
+  .brand{font-size:10px;letter-spacing:.18em;gap:8px}
+  .pill{padding:0 10px;font-size:10px;letter-spacing:.1em}
+  .brand .sub{display:none}
+  .tab{font-size:11.5px;letter-spacing:.1em;padding:14px 12px 15px}
+  .hero{padding:22px 0 14px}
+  .sigil{width:34px;height:34px}
+  .realm{font-size:10.5px;letter-spacing:.34em;padding-left:.34em}
+  .game-title{font-size:clamp(25px,8.4vw,40px);letter-spacing:.11em;padding-left:.11em;margin:8px 0 6px}
+  .edition{font-size:10px;letter-spacing:.18em;padding-left:.18em}
+  .divider{margin:12px auto 10px}
+  .tagline{font-size:14.5px}
+  select,input{font-size:16px}
+  .form-grid{grid-template-columns:1fr;gap:14px}
+  .modal-backdrop{place-items:end stretch;padding:0}
+  .modal{width:100%;max-height:90vh;max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain;border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0;
+    padding:12px 18px calc(18px + env(safe-area-inset-bottom));animation:sheetIn .32s var(--ease)}
+  .modal::before{content:"";display:block;width:42px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 14px}
+  .modal-actions .btn{flex:1 1 auto}
+  .modal-actions .spacer{display:none}
+  .progress{gap:10px 14px}
+  .progress .count{font-size:21px}
+  .n-head{font-size:10px}
+  .n-name{font-size:14px}
+  .n-loc{font-size:11px}
+  .chips{margin:14px calc(-1 * max(12px, env(safe-area-inset-right))) 0 calc(-1 * max(12px, env(safe-area-inset-left)));padding:2px max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left));
+    scroll-padding:0 12px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 22px),transparent)}
+  .tsec{margin-top:26px}
+  .tsec-head h3{font-size:15px}
+  .foot{margin-top:40px}
+}
+@media (max-width:380px){
+  .pill{width:32px;padding:0;justify-content:center}
+  .pill .pill-t{display:none}
+}
+@media (max-width:370px){
+  .brand{letter-spacing:.16em}
+  .run-actions .btn{font-size:10.5px;letter-spacing:.06em}
+  .runbar{gap:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .fog,.motes{display:none}
+}
+</style>
+</head>
+<body data-game="des">
+<noscript><p style="position:relative;z-index:5;padding:24px;text-align:center">This tracker needs JavaScript enabled to run.</p></noscript>
+
+<div class="atmos" aria-hidden="true">
+  <div class="fog"></div><div class="fog f2"></div>
+  <div class="motes" id="motes"></div>
+  <div class="grain"></div><div class="vignette"></div>
+</div>
+<div class="veil" id="veil" aria-hidden="true"></div>
+
+<div class="page" id="page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18" opacity=".45"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="name">Chronicle of the Fallen</span><span class="sub">· Boss Skill Tree</span>
+        <span class="grow"></span>
+        <button class="pill install-only" id="install-btn" type="button" aria-label="Install app" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2v8M4.5 6.8 8 10.3l3.5-3.5M3 13.5h10"/></svg><span class="pill-t">Install</span></button>
+        <button class="icon-btn" id="menu-btn" type="button" aria-label="Install, share and back up" title="Install, share &amp; back up"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13"/></svg></button>
+      </div>
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Games"></nav>
+    </div>
+  </header>
+  <main class="wrap" id="app"></main>
+</div>
+
+<div id="modal-root"></div>
+<div class="victory" id="victory" aria-hidden="true"><span></span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =====================================================================
+     BOSS DATA — prerequisite graph
+     ---------------------------------------------------------------------
+     N(key, name, location, requires, flags, note)
+       key      unique id within the game (null = generated from name + location)
+       requires keys of bosses that must ALL be defeated (in the current
+                playthrough) before this boss is revealed. [] = available
+                from the start of the playthrough.
+       flags    m = sits on the central main route (spine) of its section
+                o = optional boss          d = DLC boss
+                f = final boss             e = Everdark Sovereign variant
+     O(name, location, note) = optional boss available from the start.
+     Bosses that are neither "m" nor "o" are required story bosses that
+     branch off the main route (e.g. the four archstone worlds in Demon's Souls).
+     ===================================================================== */
+  function N(key, name, loc, req, flags, note) { return { key: key, name: name, loc: loc, req: req || [], flags: flags || '', note: note || '' }; }
+  function O(name, loc, note) { return N(null, name, loc, [], 'o', note); }
+  function S(id, name, sub, nodes) { return { id: id, name: name, sub: sub || '', nodes: nodes }; }
+  function V(id, name, sections) { return { id: id, name: name, sections: sections }; }
+  var PBWT = 'Pure Black World Tendency', NIGHT = 'Night only';
+
+  var GAMES = [
+    {
+      id: 'des', tab: "Demon's Souls", title: "Demon's Souls", edition: 'Original & Remake',
+      realm: 'The Kingdom of Boletaria', victory: 'Demon Slain',
+      tagline: 'The Deep Fog has swallowed the realm. Hunt the demons that feast within it, and lull the Old One back to slumber.',
+      views: [V('main', 'Archstones', [
+        S('nexus', 'The Nexus', 'Boletaria is the main route; the four other archstones open once the Phalanx falls.', [
+          N('phalanx', 'Phalanx', 'Boletarian Palace 1-1', [], 'm'),
+          N('tower-knight', 'Tower Knight', 'Boletarian Palace 1-2', ['phalanx'], 'm'),
+          N('penetrator', 'Penetrator', 'Boletarian Palace 1-3', ['tower-knight'], 'm'),
+          N('false-king', 'False King Allant', 'Boletarian Palace 1-4', ['penetrator'], 'm'),
+          N('old-king', 'Old King Allant', 'The Nexus · Lair of the Old One', ['false-king', 'dragon-god', 'old-monk', 'storm-king', 'maiden-astraea'], 'mf'),
+          N('vanguard', 'Vanguard', 'Boletarian Palace · Tutorial', [], 'o', 'Tutorial demon'),
+          N('armor-spider', 'Armor Spider', 'Stonefang Tunnel 2-1', ['phalanx']),
+          N('flamelurker', 'Flamelurker', 'Stonefang Tunnel 2-2', ['armor-spider']),
+          N('dragon-god', 'Dragon God', 'Stonefang Tunnel 2-3', ['flamelurker']),
+          N('fools-idol', "Fool's Idol", 'Tower of Latria 3-1', ['phalanx']),
+          N('maneater', 'Maneater', 'Tower of Latria 3-2', ['fools-idol']),
+          N('old-monk', 'Old Monk', 'Tower of Latria 3-3', ['maneater']),
+          N('adjudicator', 'Adjudicator', 'Shrine of Storms 4-1', ['phalanx']),
+          N('old-hero', 'Old Hero', 'Shrine of Storms 4-2', ['adjudicator']),
+          N('storm-king', 'Storm King', 'Shrine of Storms 4-3', ['old-hero']),
+          N('leechmonger', 'Leechmonger', 'Valley of Defilement 5-1', ['phalanx']),
+          N('dirty-colossus', 'Dirty Colossus', 'Valley of Defilement 5-2', ['leechmonger']),
+          N('maiden-astraea', 'Maiden Astraea', 'Valley of Defilement 5-3', ['dirty-colossus']),
+          N('primeval-1', 'Primeval Demon', 'Boletarian Palace 1-3', ['tower-knight'], 'o', PBWT),
+          N('primeval-2', 'Primeval Demon', 'Stonefang Tunnel 2-1', ['armor-spider'], 'o', PBWT),
+          N('primeval-3', 'Primeval Demon', 'Tower of Latria 3-2', ['fools-idol'], 'o', PBWT),
+          N('primeval-4', 'Primeval Demon', 'Shrine of Storms 4-2', ['adjudicator'], 'o', PBWT),
+          N('primeval-5', 'Primeval Demon', 'Valley of Defilement 5-2', ['leechmonger'], 'o', PBWT)
+        ])
+      ])]
+    },
+    {
+      id: 'ds1', tab: 'Dark Souls', title: 'Dark Souls', edition: 'Remastered · Artorias of the Abyss',
+      realm: 'Lordran', victory: 'Vanquished',
+      tagline: 'The First Flame wanes. Ring the Bells of Awakening, claim the souls of the Lords, and decide what becomes of the fire.',
+      views: [V('main', 'Lordran', [
+        S('lordran', 'Lordran', 'Ring both bells, claim the Lordvessel, then gather the Lord Souls.', [
+          N('asylum-demon', 'Asylum Demon', 'Northern Undead Asylum', [], 'm'),
+          N('taurus', 'Taurus Demon', 'Undead Burg', ['asylum-demon'], 'm'),
+          N('gargoyles', 'Bell Gargoyles', 'Undead Parish', ['taurus'], 'm'),
+          N('quelaag', 'Chaos Witch Quelaag', 'Blighttown', ['gargoyles'], 'm'),
+          N('iron-golem', 'Iron Golem', "Sen's Fortress", ['quelaag'], 'm'),
+          N('ornstein-smough', 'Dragon Slayer Ornstein & Executioner Smough', 'Anor Londo', ['iron-golem'], 'm'),
+          N('gwyn', 'Gwyn, Lord of Cinder', 'Kiln of the First Flame', ['ornstein-smough', 'nito', 'seath', 'four-kings', 'bed-of-chaos'], 'mf'),
+          N('stray-demon', 'Stray Demon', 'Northern Undead Asylum', ['asylum-demon'], 'o'),
+          N('capra', 'Capra Demon', 'Lower Undead Burg', ['taurus'], 'o'),
+          N('gaping-dragon', 'Gaping Dragon', 'The Depths', ['capra'], 'o'),
+          N('butterfly', 'Moonlight Butterfly', 'Darkroot Garden', ['gargoyles'], 'o'),
+          N('sif', 'Great Grey Wolf Sif', 'Darkroot Garden', ['gargoyles']),
+          N('four-kings', 'Four Kings', 'New Londo Ruins · The Abyss', ['sif']),
+          N('pinwheel', 'Pinwheel', 'The Catacombs', ['gargoyles']),
+          N('nito', 'Gravelord Nito', 'Tomb of the Giants', ['pinwheel']),
+          N('ceaseless', 'Ceaseless Discharge', 'Demon Ruins', ['quelaag'], 'o'),
+          N('firesage', 'Demon Firesage', 'Demon Ruins', ['quelaag']),
+          N('centipede', 'Centipede Demon', 'Demon Ruins', ['firesage']),
+          N('bed-of-chaos', 'Bed of Chaos', 'Lost Izalith', ['centipede', 'ornstein-smough']),
+          N('priscilla', 'Crossbreed Priscilla', 'Painted World of Ariamis', ['iron-golem'], 'o'),
+          N('gwyndolin', 'Dark Sun Gwyndolin', 'Anor Londo', ['ornstein-smough'], 'o'),
+          N('seath', 'Seath the Scaleless', 'Crystal Cave', ['ornstein-smough']),
+          N('sanctuary-guardian', 'Sanctuary Guardian', 'Sanctuary Garden', ['ornstein-smough'], 'd', 'Artorias of the Abyss'),
+          N('artorias', 'Knight Artorias', 'Royal Wood', ['sanctuary-guardian'], 'd', 'Artorias of the Abyss'),
+          N('kalameet', 'Black Dragon Kalameet', 'Royal Wood', ['artorias'], 'od', 'Artorias of the Abyss'),
+          N('manus', 'Manus, Father of the Abyss', 'Chasm of the Abyss', ['artorias'], 'd', 'Artorias of the Abyss')
+        ])
+      ])]
+    },
+    {
+      id: 'ds2', tab: 'Dark Souls II', title: 'Dark Souls II', edition: 'Scholar of the First Sin · The Lost Crowns',
+      realm: 'Drangleic', victory: 'Vanquished',
+      tagline: 'Bearer of the curse, seek the great souls of the old ones, and the king who hid from his own kingdom.',
+      views: [V('main', 'Drangleic', [
+        S('drangleic', 'Drangleic', 'Four Great Souls open Drangleic Castle; each path from Majula branches on its own.', [
+          N('last-giant', 'The Last Giant', 'Forest of Fallen Giants', [], 'm'),
+          N('pursuer', 'The Pursuer', 'Forest of Fallen Giants', ['last-giant'], 'm'),
+          N('ruin-sentinels', 'Ruin Sentinels', 'Lost Bastille', ['pursuer'], 'm'),
+          N('lost-sinner', 'Lost Sinner', "Sinners' Rise", ['ruin-sentinels'], 'm'),
+          N('twin-dragonriders', 'Twin Dragonriders', 'Drangleic Castle', ['lost-sinner', 'old-iron-king', 'the-rotten', 'freja'], 'm'),
+          N('looking-glass', 'Looking Glass Knight', 'Drangleic Castle', ['twin-dragonriders'], 'm'),
+          N('demon-of-song', 'Demon of Song', 'Shrine of Amana', ['looking-glass'], 'm'),
+          N('velstadt', 'Velstadt, the Royal Aegis', 'Undead Crypt', ['demon-of-song'], 'm'),
+          N('guardian-dragon', 'Guardian Dragon', "Aldia's Keep", ['velstadt'], 'm'),
+          N('giant-lord', 'Giant Lord', 'Memory of Jeigh', ['guardian-dragon'], 'm'),
+          N('throne-watcher', 'Throne Watcher and Throne Defender', 'Throne of Want', ['giant-lord'], 'm'),
+          N('nashandra', 'Nashandra', 'Throne of Want', ['throne-watcher'], 'mf'),
+          N('aldia', 'Aldia, Scholar of the First Sin', 'Throne of Want', ['nashandra'], 'o', 'Alternate ending'),
+          N('belfry-gargoyles', 'Belfry Gargoyles', 'Belfry Luna', ['ruin-sentinels'], 'o'),
+          N('dragonrider', 'Dragonrider', "Heide's Tower of Flame", []),
+          N('old-dragonslayer', 'Old Dragonslayer', 'Cathedral of Blue', ['dragonrider'], 'o'),
+          N('flexile-sentry', 'Flexile Sentry', "No-Man's Wharf", ['dragonrider']),
+          N('chariot', "Executioner's Chariot", "Huntsman's Copse", []),
+          N('skeleton-lords', 'Skeleton Lords', "Huntsman's Copse", ['chariot'], 'o'),
+          N('covetous-demon', 'Covetous Demon', 'Harvest Valley', ['chariot'], 'o'),
+          N('mytha', 'Mytha, the Baneful Queen', 'Earthen Peak', ['chariot']),
+          N('smelter-demon', 'Smelter Demon', 'Iron Keep', ['mytha'], 'o'),
+          N('old-iron-king', 'Old Iron King', 'Iron Keep', ['mytha']),
+          N('fume-knight', 'Fume Knight', 'Brume Tower', ['old-iron-king'], 'd', 'Crown of the Old Iron King'),
+          N('blue-smelter', 'Blue Smelter Demon', 'Iron Passage', ['fume-knight'], 'od', 'Crown of the Old Iron King'),
+          N('sir-alonne', 'Sir Alonne', 'Memory of the Old Iron King', ['fume-knight'], 'd', 'Crown of the Old Iron King'),
+          N('the-rotten', 'The Rotten', 'Black Gulch', []),
+          N('darklurker', 'Darklurker', 'Dark Chasm of Old', ['the-rotten'], 'o'),
+          N('elana', 'Elana, the Squalid Queen', "Dragon's Sanctum", ['the-rotten'], 'd', 'Crown of the Sunken King'),
+          N('sinh', 'Sinh, the Slumbering Dragon', "Dragon's Rest", ['elana'], 'd', 'Crown of the Sunken King'),
+          N('graverobbers', 'Afflicted Graverobber, Ancient Soldier Varg & Cerah the Old Explorer', 'Cave of the Dead', ['elana'], 'od', 'Crown of the Sunken King'),
+          N('freja', "The Duke's Dear Freja", 'Brightstone Cove Tseldora', []),
+          N('aava', "Aava, the King's Pet", 'Frozen Eleum Loyce', ['freja'], 'od', 'Crown of the Ivory King'),
+          N('burnt-ivory-king', 'Burnt Ivory King', 'Frozen Eleum Loyce', ['freja'], 'd', 'Crown of the Ivory King'),
+          N('lud-zallen', "Lud and Zallen, the King's Pets", 'Frigid Outskirts', ['burnt-ivory-king'], 'od', 'Crown of the Ivory King'),
+          N('vendrick', 'Vendrick', 'Undead Crypt', ['velstadt'], 'o'),
+          N('ancient-dragon', 'Ancient Dragon', 'Dragon Shrine', ['guardian-dragon'], 'o'),
+          N('royal-rat-vanguard', 'Royal Rat Vanguard', 'Grave of Saints', [], 'o'),
+          N('najka', 'Scorpioness Najka', 'Shaded Ruins', [], 'o'),
+          N('royal-rat-authority', 'Royal Rat Authority', 'Doors of Pharros', [], 'o'),
+          N('prowling-magus', 'Prowling Magus and Congregation', 'Brightstone Cove Tseldora', [], 'o')
+        ])
+      ])]
+    },
+    {
+      id: 'ds3', tab: 'Dark Souls III', title: 'Dark Souls III', edition: 'Ashes of Ariandel · The Ringed City',
+      realm: 'The Kingdom of Lothric', victory: 'Vanquished',
+      tagline: 'The Lords of Cinder have forsaken their thrones. Drag them back, one by one, and tend to the dying flame.',
+      views: [V('main', 'Lothric', [
+        S('lothric', 'Lothric', 'Return the Lords of Cinder to their thrones; the Kiln opens once all four are home.', [
+          N('iudex', 'Iudex Gundyr', 'Cemetery of Ash', [], 'm'),
+          N('vordt', 'Vordt of the Boreal Valley', 'High Wall of Lothric', ['iudex'], 'm'),
+          N('crystal-sage', 'Crystal Sage', 'Road of Sacrifices', ['vordt'], 'm'),
+          N('abyss-watchers', 'Abyss Watchers', 'Farron Keep', ['crystal-sage'], 'm'),
+          N('wolnir', 'High Lord Wolnir', 'Catacombs of Carthus', ['abyss-watchers'], 'm'),
+          N('pontiff', 'Pontiff Sulyvahn', 'Irithyll of the Boreal Valley', ['wolnir'], 'm'),
+          N('aldrich', 'Aldrich, Devourer of Gods', 'Anor Londo', ['pontiff'], 'm'),
+          N('dancer', 'Dancer of the Boreal Valley', 'High Wall of Lothric', ['aldrich'], 'm'),
+          N('dragonslayer-armour', 'Dragonslayer Armour', 'Lothric Castle', ['dancer'], 'm'),
+          N('twin-princes', 'Lorian, Elder Prince & Lothric, Younger Prince', 'Grand Archives', ['dragonslayer-armour'], 'm'),
+          N('soul-of-cinder', 'Soul of Cinder', 'Kiln of the First Flame', ['twin-princes', 'abyss-watchers', 'aldrich', 'yhorm'], 'mf'),
+          N('greatwood', 'Curse-Rotted Greatwood', 'Undead Settlement', ['vordt'], 'o'),
+          N('deacons', 'Deacons of the Deep', 'Cathedral of the Deep', ['crystal-sage']),
+          N('gravetender', "Champion's Gravetender & Gravetender Greatwolf", 'Painted World of Ariandel', ['deacons'], 'od', 'Ashes of Ariandel'),
+          N('friede', 'Sister Friede', 'Painted World of Ariandel', ['deacons'], 'd', 'Ashes of Ariandel'),
+          N('old-demon-king', 'Old Demon King', 'Smouldering Lake', ['wolnir'], 'o'),
+          N('yhorm', 'Yhorm the Giant', 'Profaned Capital', ['pontiff']),
+          N('ancient-wyvern', 'Ancient Wyvern', 'Archdragon Peak', ['pontiff'], 'o'),
+          N('nameless-king', 'Nameless King', 'Archdragon Peak', ['ancient-wyvern'], 'o'),
+          N('oceiros', 'Oceiros, the Consumed King', "Consumed King's Garden", ['dancer'], 'o'),
+          N('champion-gundyr', 'Champion Gundyr', 'Untended Graves', ['oceiros'], 'o'),
+          N('demon-prince', 'Demon Prince', 'The Dreg Heap', ['twin-princes'], 'd', 'The Ringed City'),
+          N('halflight', 'Halflight, Spear of the Church', 'The Ringed City', ['demon-prince'], 'd', 'The Ringed City'),
+          N('midir', 'Darkeater Midir', 'The Ringed City', ['halflight'], 'od', 'The Ringed City'),
+          N('gael', 'Slave Knight Gael', 'The Ringed City', ['halflight'], 'd', 'The Ringed City')
+        ])
+      ])]
+    },
+    {
+      id: 'bb', tab: 'Bloodborne', title: 'Bloodborne', edition: 'The Old Hunters',
+      realm: 'Yharnam', victory: 'Prey Slain',
+      tagline: 'The night of the hunt has begun. Trust in the old blood, and hunt until the dream lets you go.',
+      views: [V('hunt', 'The Hunt', [
+        S('hunt', 'The Hunt', 'Yharnam, the Nightmare and the dream that binds them.', [
+          N('gascoigne', 'Father Gascoigne', 'Tomb of Oedon', [], 'm'),
+          N('amelia', 'Vicar Amelia', 'Cathedral Ward', ['gascoigne'], 'm'),
+          N('shadow', 'Shadow of Yharnam', 'Forbidden Woods', ['amelia'], 'm'),
+          N('rom', 'Rom, the Vacuous Spider', 'Byrgenwerth', ['shadow'], 'm'),
+          N('one-reborn', 'The One Reborn', "Yahar'gul, Unseen Village", ['rom'], 'm'),
+          N('micolash', 'Micolash, Host of the Nightmare', 'Nightmare of Mensis', ['one-reborn'], 'm'),
+          N('wet-nurse', "Mergo's Wet Nurse", "Mergo's Loft", ['micolash'], 'm'),
+          N('gehrman', 'Gehrman, the First Hunter', "Hunter's Dream", ['wet-nurse'], 'mf'),
+          N('moon-presence', 'Moon Presence', "Hunter's Dream", ['gehrman'], 'o', 'Secret ending'),
+          N('cleric-beast', 'Cleric Beast', 'Central Yharnam', [], 'o'),
+          N('bsb', 'Blood-starved Beast', 'Old Yharnam', ['gascoigne'], 'o'),
+          N('witch', 'The Witch of Hemwick', 'Hemwick Charnel Lane', ['amelia'], 'o'),
+          N('paarl', 'Darkbeast Paarl', "Yahar'gul, Unseen Village", ['amelia'], 'o'),
+          N('ludwig', 'Ludwig, the Holy Blade', "Hunter's Nightmare", ['amelia'], 'd', 'The Old Hunters'),
+          N('laurence', 'Laurence, the First Vicar', "Hunter's Nightmare", ['ludwig'], 'od', 'The Old Hunters'),
+          N('living-failures', 'Living Failures', 'Research Hall', ['ludwig'], 'd', 'The Old Hunters'),
+          N('maria', 'Lady Maria of the Astral Clocktower', 'Astral Clocktower', ['living-failures'], 'd', 'The Old Hunters'),
+          N('orphan', 'Orphan of Kos', 'Fishing Hamlet', ['maria'], 'd', 'The Old Hunters'),
+          N('logarius', 'Martyr Logarius', 'Cainhurst Castle', ['shadow'], 'o'),
+          N('emissary', 'Celestial Emissary', 'Upper Cathedral Ward', ['rom'], 'o'),
+          N('ebrietas', 'Ebrietas, Daughter of the Cosmos', 'Altar of Despair', ['emissary'], 'o'),
+          N('amygdala', 'Amygdala', 'Nightmare Frontier', ['rom'], 'o')
+        ]),
+        S('chalice', 'Chalice Dungeons', 'The first chalice is won in Old Yharnam; deeper chalices branch from there.', [
+          N('undead-giant', 'Undead Giant', 'Pthumerian Labyrinth', ['bsb'], 'mo'),
+          N('watchdog', 'Watchdog of the Old Lords', 'Pthumerian Labyrinth', ['undead-giant'], 'mo'),
+          N('descendant', 'Pthumerian Descendant', 'Pthumerian Labyrinth', ['watchdog'], 'mo'),
+          N('keeper', 'Keeper of the Old Lords', 'Pthumerian Labyrinth', ['descendant'], 'mo'),
+          N('merciless', 'Merciless Watchers', 'Pthumerian Labyrinth', ['keeper'], 'mo'),
+          N('bloodletting', 'Bloodletting Beast', 'Pthumerian Labyrinth', ['merciless'], 'mo'),
+          N('yharnam', 'Yharnam, Pthumerian Queen', 'Pthumeru Ihyll', ['bloodletting'], 'mo'),
+          N('madman', 'Forgotten Madman', 'Hintertomb', ['watchdog'], 'o'),
+          N('boar', 'Maneater Boar', 'Hintertomb', ['madman'], 'o'),
+          N('elder', 'Pthumerian Elder', 'Hintertomb', ['boar'], 'o'),
+          N('brainsucker', 'Brainsucker', 'Hintertomb', ['elder'], 'o'),
+          N('abhorrent', 'Abhorrent Beast', 'Ailing Loran', ['keeper'], 'o'),
+          N('possessed', 'Beast-possessed Soul', 'Ailing Loran', ['abhorrent'], 'o'),
+          N('silverbeast', 'Loran Silverbeast', 'Ailing Loran', ['possessed'], 'o'),
+          N('loran-darkbeast', 'Loran Darkbeast', 'Ailing Loran', ['silverbeast'], 'o')
+        ])
+      ])]
+    },
+    {
+      id: 'sekiro', tab: 'Sekiro', title: 'Sekiro', edition: 'Shadows Die Twice',
+      realm: 'Ashina', victory: 'Defeated',
+      tagline: 'Bound by the iron code, the one-armed wolf cuts his way through Ashina to reclaim his lord.',
+      views: [
+        V('bosses', 'Bosses', [
+          S('path', 'Path of the Wolf', 'The Mortal Blade, the Shelter Stone and the Lotus open the way to the palace.', [
+            N('gyoubu', 'Gyoubu Masataka Oniwa', 'Ashina Outskirts', [], 'm'),
+            N('genichiro', 'Genichiro Ashina', 'Ashina Castle', ['gyoubu'], 'm'),
+            N('great-owl', 'Great Shinobi Owl', 'Ashina Castle', ['genichiro', 'monkeys', 'headless-ape', 'monk-illusion'], 'm'),
+            N('true-monk', 'True Corrupted Monk', 'Fountainhead Palace', ['great-owl'], 'm'),
+            N('divine-dragon', 'Divine Dragon', 'Fountainhead Palace', ['true-monk'], 'm'),
+            N('isshin', 'Isshin, the Sword Saint', 'Ashina Reservoir', ['divine-dragon'], 'mf', 'Preceded by Genichiro, Way of Tomoe'),
+            N('butterfly', 'Lady Butterfly', 'Hirata Estate', ['gyoubu']),
+            N('monkeys', 'Folding Screen Monkeys', 'Senpou Temple, Mt. Kongo', ['genichiro']),
+            N('guardian-ape', 'Guardian Ape', 'Sunken Valley', ['genichiro']),
+            N('headless-ape', 'Headless Ape', 'Ashina Depths', ['guardian-ape']),
+            N('monk-illusion', 'Corrupted Monk', 'Mibu Village · Water Mill', ['guardian-ape'], '', 'Illusion'),
+            N('inner-genichiro', 'Inner Genichiro', 'Reflection of Strength', ['genichiro'], 'o'),
+            N('owl-father', 'Owl (Father)', "Hirata Estate · Owl's Memory", ['great-owl'], 'o'),
+            N('inner-father', 'Inner Father', 'Reflection of Strength', ['owl-father'], 'o'),
+            N('demon-of-hatred', 'Demon of Hatred', 'Ashina Outskirts', ['great-owl'], 'o'),
+            N('emma-isshin', 'Emma, the Gentle Blade & Isshin Ashina', 'Ashina Castle', ['great-owl'], 'o', 'Shura ending'),
+            N('inner-isshin', 'Inner Isshin', 'Reflection of Strength', ['isshin'], 'o')
+          ])
+        ]),
+        V('mini', 'Minibosses', [
+          S('outskirts', 'Ashina Outskirts', 'The road to the castle, and the burning outskirts of the final invasion.', [
+            N('naomori', 'General Naomori Kawarada', 'Ashina Outskirts', [], 'm'),
+            N('chained-ogre', 'Chained Ogre', 'Ashina Outskirts', ['naomori'], 'm'),
+            N('tenzen', 'General Tenzen Yamauchi', 'Ashina Outskirts', ['chained-ogre'], 'm'),
+            N('headless-ako', 'Headless', 'Ashina Outskirts · Underbridge Valley', ['tenzen'], 'o'),
+            N('shume', 'Seven Ashina Spears – Shume Masaji Oniwa', 'Ashina Outskirts · Final invasion', ['divine-dragon'], 'o'),
+            N('shigekichi', 'Shigekichi of the Red Guard', 'Ashina Outskirts · Final invasion', ['divine-dragon'], 'o')
+          ]),
+          S('hirata', 'Hirata Estate', 'The burning estate, and its return in a memory.', [
+            N('enshin', 'Shinobi Hunter Enshin of Misen', 'Hirata Estate', [], 'm'),
+            N('juzou', 'Juzou the Drunkard', 'Hirata Estate', ['enshin'], 'm'),
+            N('masanaga-hirata', 'Lone Shadow Masanaga the Spear-Bearer', "Hirata Estate · Owl's Memory", ['great-owl'], 'o')
+          ]),
+          S('castle', 'Ashina Castle', 'The castle grounds, and again during the shinobi invasion.', [
+            N('blazing-bull', 'Blazing Bull', 'Ashina Castle Gate', ['gyoubu'], 'm'),
+            N('kuranosuke', 'General Kuranosuke Matsumoto', 'Ashina Castle', ['blazing-bull'], 'm'),
+            N('jinsuke', 'Ashina Elite – Jinsuke Saze', 'Ashina Castle', ['blazing-bull'], 'o'),
+            N('shikibu', 'Seven Ashina Spears – Shikibu Toshikatsu Yamauchi', 'Ashina Castle', ['blazing-bull'], 'o'),
+            N('longswordsman', 'Lone Shadow Longswordsman', 'Ashina Reservoir', ['blazing-bull'], 'o'),
+            N('shichimen-dungeon', 'Shichimen Warrior', 'Abandoned Dungeon', ['blazing-bull'], 'o'),
+            N('masanaga-castle', 'Lone Shadow Masanaga the Spear-Bearer', 'Ashina Castle · Old Grave', ['genichiro'], 'o'),
+            N('headless-ungo', 'Headless', 'Ashina Castle · Moat', ['monk-illusion'], 'o', 'Needs the Mibu Breathing Technique'),
+            N('vilehand', 'Lone Shadow Vilehand', 'Ashina Castle · Shinobi invasion', ['great-owl'], 'o'),
+            N('ujinari', 'Ashina Elite – Ujinari Mizuo', 'Ashina Castle', ['great-owl'], 'o'),
+            N('shigenori', 'Leader Shigenori Yamauchi', 'Ashina Reservoir', ['great-owl'], 'o')
+          ]),
+          S('senpou', 'Senpou Temple', 'Mt. Kongo and its hollow monks.', [
+            N('armored-warrior', 'Armored Warrior', 'Senpou Temple, Mt. Kongo', ['genichiro'], 'm'),
+            N('senun', "Long-arm Centipede Sen'un", 'Senpou Temple, Mt. Kongo', ['armored-warrior'], 'm')
+          ]),
+          S('sunken', 'Sunken Valley', 'The gun fort and the serpent\u2019s domain.', [
+            N('giraffe', 'Long-arm Centipede Giraffe', 'Sunken Valley · Gun Fort', ['genichiro'], 'm'),
+            N('shirafuji', 'Snake Eyes Shirafuji', 'Sunken Valley', ['giraffe'], 'm'),
+            N('great-serpent', 'Great Serpent', 'Sunken Valley', ['guardian-ape'], 'o'),
+            N('headless-gokan', 'Headless', 'Sunken Valley · Under-Shrine Valley', ['guardian-ape'], 'o')
+          ]),
+          S('depths', 'Ashina Depths', 'Poison Pool, Hidden Forest and Mibu Village.', [
+            N('shirahagi', 'Snake Eyes Shirahagi', 'Ashina Depths · Poison Pool', ['guardian-ape'], 'm'),
+            N('mist-noble', 'Mist Noble', 'Hidden Forest', ['shirahagi'], 'm'),
+            N('shichimen-pool', 'Shichimen Warrior', 'Ashina Depths · Poison Pool', ['shirahagi'], 'o'),
+            N('tokujiro', 'Tokujiro the Glutton', 'Ashina Depths', ['shirahagi'], 'o'),
+            N('headless-gachiin', 'Headless', 'Hidden Forest', ['mist-noble'], 'o'),
+            N('orin', "O'Rin of the Water", 'Mibu Village', ['mist-noble'], 'o')
+          ]),
+          S('fountainhead', 'Fountainhead Palace', 'Beyond the palanquin, above the clouds.', [
+            N('shizu', 'Okami Leader Shizu', 'Fountainhead Palace', ['true-monk'], 'o'),
+            N('sakura-bull', 'Sakura Bull of the Palace', 'Fountainhead Palace', ['true-monk'], 'o'),
+            N('carp', 'Great Colored Carp', 'Fountainhead Palace', ['true-monk'], 'o'),
+            N('shichimen-fountain', 'Shichimen Warrior', 'Fountainhead Palace', ['true-monk'], 'o'),
+            N('headless-yashariku', 'Headless', 'Fountainhead Palace · Lake', ['true-monk'], 'o')
+          ])
+        ])
+      ]
+    },
+    {
+      id: 'er', tab: 'Elden Ring', title: 'Elden Ring', edition: 'Shadow of the Erdtree Edition',
+      realm: 'The Lands Between', victory: 'Felled',
+      tagline: 'The Elden Ring lies shattered. Claim the Great Runes and walk the long road to the Elden Throne.',
+      views: [
+        V('lands', 'Lands Between', [
+          S('limgrave', 'Limgrave', 'Stormhill · Stormveil Castle · Chapel of Anticipation', [
+            N('margit', 'Margit, the Fell Omen', 'Stormhill · Castleward Tunnel', [], 'm'),
+            N('godrick', 'Godrick the Grafted', 'Stormveil Castle', ['margit'], 'm'),
+            O('Grafted Scion', 'Chapel of Anticipation', 'Tutorial'),
+            O('Soldier of Godrick', 'Stranded Graveyard', 'Tutorial'),
+            O('Tree Sentinel', 'Limgrave · Church of Elleh'),
+            O('Flying Dragon Agheel', 'Limgrave · Lake Agheel'),
+            O('Beastman of Farum Azula', 'Groveside Cave'),
+            O('Demi-Human Chiefs', 'Coastal Cave'),
+            O('Patches', 'Murkwater Cave'),
+            O('Bloodhound Knight Darriwil', 'Forlorn Hound Evergaol'),
+            O('Mad Pumpkin Head', 'Waypoint Ruins'),
+            O('Erdtree Burial Watchdog', 'Stormfoot Catacombs'),
+            O("Night's Cavalry", 'Limgrave', NIGHT),
+            O('Deathbird', 'Stormhill', NIGHT),
+            O('Bell Bearing Hunter', "Warmaster's Shack, Stormhill", NIGHT),
+            O('Black Knife Assassin', 'Deathtouched Catacombs'),
+            O('Crucible Knight', 'Stormhill Evergaol'),
+            O('Guardian Golem', 'Highroad Cave'),
+            O('Grave Warden Duelist', 'Murkwater Catacombs'),
+            O('Stonedigger Troll', 'Limgrave Tunnels'),
+            O('Tibia Mariner', 'Summonwater Village'),
+            O('Ulcerated Tree Spirit', "Fringefolk Hero's Grave")
+          ]),
+          S('weeping', 'Weeping Peninsula', 'Castle Morne and the southern shore', [
+            O('Leonine Misbegotten', 'Castle Morne'),
+            O('Erdtree Avatar', 'Weeping Peninsula'),
+            O('Ancient Hero of Zamor', 'Weeping Evergaol'),
+            O('Cemetery Shade', 'Tombsward Catacombs'),
+            O('Miranda the Blighted Bloom', 'Tombsward Cave'),
+            O('Runebear', 'Earthbore Cave'),
+            O('Scaly Misbegotten', 'Morne Tunnel'),
+            O('Erdtree Burial Watchdog', "Impaler's Catacombs"),
+            O("Night's Cavalry", 'Weeping Peninsula', NIGHT),
+            O('Deathbird', 'Weeping Peninsula', NIGHT)
+          ]),
+          S('liurnia', 'Liurnia of the Lakes', 'Raya Lucaria · Caria Manor · Moonlight Altar', [
+            N('red-wolf', 'Red Wolf of Radagon', 'Raya Lucaria Academy', ['godrick'], 'm'),
+            N('rennala', 'Rennala, Queen of the Full Moon', 'Raya Lucaria Academy', ['red-wolf'], 'm'),
+            O('Royal Knight Loretta', 'Caria Manor'),
+            O('Glintstone Dragon Smarag', 'Liurnia of the Lakes'),
+            O('Tibia Mariner', 'Liurnia of the Lakes'),
+            O('Erdtree Avatar', 'Liurnia of the Lakes · Southwest'),
+            O('Erdtree Avatar', 'Liurnia of the Lakes · Northeast'),
+            O('Bloodhound Knight', 'Lakeside Crystal Cave'),
+            O('Crystalian', 'Raya Lucaria Crystal Tunnel'),
+            O('Crystalian Spear & Crystalian Staff', 'Academy Crystal Cave'),
+            O('Black Knife Assassin', 'Black Knife Catacombs'),
+            O('Cemetery Shade', 'Black Knife Catacombs'),
+            O('Cleanrot Knight', 'Stillwater Cave'),
+            O('Spirit-Caller Snail', "Road's End Catacombs"),
+            O('Erdtree Burial Watchdog', 'Cliffbottom Catacombs'),
+            O('Bols, Carian Knight', "Cuckoo's Evergaol"),
+            O('Adan, Thief of Fire', "Malefactor's Evergaol"),
+            O('Onyx Lord', 'Royal Grave Evergaol'),
+            O('Alecto, Black Knife Ringleader', "Ringleader's Evergaol"),
+            O('Glintstone Dragon Adula', 'Cathedral of Manus Celes'),
+            O('Omenkiller', 'Village of the Albinaurics'),
+            O('Royal Revenant', 'Kingsrealm Ruins'),
+            O('Bell Bearing Hunter', 'Church of Vows', NIGHT),
+            O("Night's Cavalry", 'Liurnia of the Lakes · North', NIGHT),
+            O("Night's Cavalry", 'Liurnia of the Lakes · South', NIGHT),
+            O('Death Rite Bird', 'Liurnia of the Lakes', NIGHT),
+            O('Deathbird', 'Liurnia of the Lakes', NIGHT),
+            O('Magma Wyrm Makar', 'Ruin-Strewn Precipice')
+          ]),
+          S('caelid', 'Caelid', 'Redmane Castle · Sellia · Dragonbarrow', [
+            N('radahn', 'Starscourge Radahn', 'Wailing Dunes, Caelid', [], 'o'),
+            O("Commander O'Neil", 'Swamp of Aeonia'),
+            O('Decaying Ekzykes', 'Caelid'),
+            O('Putrid Avatar', 'Caelid'),
+            O("Night's Cavalry", 'Caelid', NIGHT),
+            O('Death Rite Bird', 'Caelid', NIGHT),
+            O('Nox Swordstress & Nox Monk', 'Sellia, Town of Sorcery'),
+            O('Fallingstar Beast', 'Sellia Crystal Tunnel'),
+            O('Mad Pumpkin Heads', 'Caelem Ruins'),
+            O('Frenzied Duelist', 'Gaol Cave'),
+            O('Cemetery Shade', 'Caelid Catacombs'),
+            O('Erdtree Burial Watchdog Duo', 'Minor Erdtree Catacombs'),
+            O('Magma Wyrm', 'Gael Tunnel'),
+            O('Crucible Knight & Misbegotten Warrior', 'Redmane Castle'),
+            O('Putrid Tree Spirit', 'War-Dead Catacombs'),
+            O('Flying Dragon Greyll', 'Dragonbarrow'),
+            O("Night's Cavalry", 'Dragonbarrow', NIGHT),
+            O('Black Blade Kindred', 'Bestial Sanctum, Dragonbarrow'),
+            O('Putrid Avatar', 'Dragonbarrow'),
+            O('Bell Bearing Hunter', "Isolated Merchant's Shack, Dragonbarrow", NIGHT),
+            O('Battlemage Hugues', 'Sellia Evergaol'),
+            O('Beastmen of Farum Azula', 'Dragonbarrow Cave'),
+            O('Cleanrot Knight Duo', 'Abandoned Cave'),
+            O('Putrid Crystalian Trio', 'Sellia Hideaway'),
+            O('Godskin Apostle', 'Divine Tower of Caelid')
+          ]),
+          S('underground', 'The Underground', 'Siofra · Nokron · Ainsel · Lake of Rot · Deeproot · Mohgwyn Palace', [
+            O('Ancestor Spirit', 'Siofra River · Hallowhorn Grounds'),
+            O('Dragonkin Soldier', 'Siofra River'),
+            O('Valiant Gargoyles', 'Siofra Aqueduct'),
+            O('Mimic Tear', 'Nokron, Eternal City'),
+            O('Regal Ancestor Spirit', 'Nokron, Eternal City'),
+            O('Dragonkin Soldier of Nokstella', 'Ainsel River'),
+            O('Dragonkin Soldier', 'Lake of Rot'),
+            O('Astel, Naturalborn of the Void', 'Grand Cloister · Lake of Rot'),
+            O('Crucible Knight Siluria', 'Deeproot Depths'),
+            O("Fia's Champions", 'Deeproot Depths'),
+            O('Lichdragon Fortissax', 'Deeproot Depths'),
+            N('mohg-lord', 'Mohg, Lord of Blood', 'Mohgwyn Palace', [], 'o')
+          ]),
+          S('altus', 'Altus Plateau', 'Capital Outskirts · Shaded Castle · Dominula', [
+            O('Tree Sentinel Duo', 'Altus Plateau'),
+            O('Ancient Dragon Lansseax', 'Altus Plateau'),
+            O('Fallingstar Beast', 'Altus Plateau · South Crater'),
+            O('Godefroy the Grafted', 'Golden Lineage Evergaol'),
+            O("Night's Cavalry", 'Altus Plateau', NIGHT),
+            O('Demi-Human Queen Gilika', 'Lux Ruins'),
+            O('Sanguine Noble', 'Writheblood Ruins'),
+            O('Wormface', 'Altus Plateau'),
+            O('Tibia Mariner', 'Wyndham Ruins'),
+            O('Stonedigger Troll', 'Old Altus Tunnel'),
+            O('Crystalian Spear & Crystalian Ringblade', 'Altus Tunnel'),
+            O('Erdtree Burial Watchdog', 'Wyndham Catacombs'),
+            O('Perfumer Tricia & Misbegotten Warrior', 'Unsightly Catacombs'),
+            O('Black Knife Assassin', "Sage's Cave"),
+            O('Necromancer Garris', "Sage's Cave"),
+            O('Black Knife Assassin', "Sainted Hero's Grave"),
+            O('Ancient Hero of Zamor', "Sainted Hero's Grave"),
+            O('Omenkiller & Miranda, the Blighted Bloom', "Perfumer's Grotto"),
+            O('Godskin Apostle', 'Dominula, Windmill Village'),
+            O('Elemer of the Briar', 'Shaded Castle'),
+            O('Draconic Tree Sentinel', 'Capital Outskirts'),
+            O('Fell Twins', 'Divine Tower of East Altus'),
+            O('Crucible Knight & Crucible Knight Ordovis', "Auriza Hero's Grave"),
+            O('Grave Warden Duelist', 'Auriza Side Tomb'),
+            O('Onyx Lord', 'Sealed Tunnel'),
+            O('Deathbird', 'Capital Outskirts', NIGHT),
+            O('Bell Bearing Hunter', "Hermit Merchant's Shack, Capital Outskirts", NIGHT)
+          ]),
+          S('gelmir', 'Mt. Gelmir', 'Volcano Manor and the volcanic wastes', [
+            O('Full-Grown Fallingstar Beast', 'Mt. Gelmir'),
+            O('Magma Wyrm', 'Fort Laiedd'),
+            O('Ulcerated Tree Spirit', 'Mt. Gelmir'),
+            O('Demi-Human Queen Maggie', 'Hermit Village'),
+            O('Demi-Human Queen Margot', 'Volcano Cave'),
+            O('Red Wolf of the Champion', "Gelmir Hero's Grave"),
+            O('Kindred of Rot Duo', 'Seethewater Cave'),
+            O('Abductor Virgins', 'Volcano Manor'),
+            O('Godskin Noble', 'Volcano Manor · Temple of Eiglay'),
+            O('Rykard, Lord of Blasphemy', 'Volcano Manor')
+          ]),
+          S('leyndell', 'Leyndell, Royal Capital', 'Two Great Runes open the capital gates.', [
+            N('godfrey-shade', 'Godfrey, First Elden Lord (Golden Shade)', 'Leyndell, Royal Capital', ['godrick', 'rennala'], 'm'),
+            N('morgott', 'Morgott, the Omen King', 'Leyndell, Royal Capital', ['godfrey-shade'], 'm'),
+            O('Esgar, Priest of Blood', 'Leyndell Catacombs'),
+            O('Mohg, the Omen', 'Subterranean Shunning-Grounds')
+          ]),
+          S('mountaintops', 'Mountaintops of the Giants', 'Forbidden Lands · Castle Sol · Flame Peak', [
+            N('fire-giant', 'Fire Giant', 'Mountaintops of the Giants', ['morgott'], 'm'),
+            O('Commander Niall', 'Castle Sol'),
+            O('Ulcerated Tree Spirit', "Giants' Mountaintop Catacombs"),
+            O('Erdtree Avatar', 'Mountaintops of the Giants'),
+            O('Borealis the Freezing Fog', 'Freezing Lake'),
+            O('Death Rite Bird', 'Mountaintops of the Giants', NIGHT),
+            O('Ancient Hero of Zamor', "Giant-Conquering Hero's Grave"),
+            O('Spiritcaller Snail', 'Spiritcaller Cave', 'Godskin Apostle & Godskin Noble'),
+            O('Roundtable Knight Vyke', "Lord Contender's Evergaol"),
+            O('Black Blade Kindred', 'Forbidden Lands'),
+            O("Night's Cavalry", 'Forbidden Lands', NIGHT),
+            O('Stray Mimic Tear', 'Hidden Path to the Haligtree')
+          ]),
+          S('snowfield', 'Consecrated Snowfield', 'Ordina and the frozen road to Mohgwyn', [
+            O('Great Wyrm Theodorix', 'Consecrated Snowfield'),
+            O('Putrid Avatar', 'Consecrated Snowfield'),
+            O("Night's Cavalry Duo", 'Consecrated Snowfield', NIGHT),
+            O('Death Rite Bird', 'Consecrated Snowfield', NIGHT),
+            O('Misbegotten Crusader', 'Cave of the Forlorn'),
+            O('Putrid Grave Warden Duelist', 'Consecrated Snowfield Catacombs'),
+            O('Astel, Stars of Darkness', 'Yelough Anix Tunnel')
+          ]),
+          S('haligtree', "Miquella's Haligtree", 'Elphael, Brace of the Haligtree', [
+            O('Loretta, Knight of the Haligtree', 'Elphael, Brace of the Haligtree'),
+            O('Malenia, Blade of Miquella', 'Elphael · Haligtree Roots')
+          ]),
+          S('farum', 'Crumbling Farum Azula', 'The storm-wracked city beyond time', [
+            N('godskin-duo', 'Godskin Duo', 'Crumbling Farum Azula', ['fire-giant'], 'm'),
+            N('maliketh', 'Maliketh, the Black Blade', 'Crumbling Farum Azula', ['godskin-duo'], 'm'),
+            O('Dragonlord Placidusax', 'Crumbling Farum Azula')
+          ]),
+          S('ashen', 'Leyndell, Ashen Capital', 'The road to the Elden Throne', [
+            N('gideon', 'Sir Gideon Ofnir, the All-Knowing', 'Leyndell, Ashen Capital', ['maliketh'], 'm'),
+            N('hoarah-loux', 'Godfrey, First Elden Lord (Hoarah Loux)', 'Leyndell, Ashen Capital', ['gideon'], 'm'),
+            N('elden-beast', 'Radagon of the Golden Order & Elden Beast', 'Elden Throne', ['hoarah-loux'], 'mf')
+          ])
+        ]),
+        V('shadow', 'Realm of Shadow', [
+          S('gravesite', 'Gravesite Plain', 'Belurat · Castle Ensis · the Dragon\u2019s Pit', [
+            N('dancing-lion', 'Divine Beast Dancing Lion', 'Belurat, Tower Settlement', ['radahn', 'mohg-lord'], 'm'),
+            O('Rellana, Twin Moon Knight', 'Castle Ensis'),
+            O('Furnace Golem', 'Gravesite Plain · Scorched Ruins'),
+            O('Blackgaol Knight', 'Western Nameless Mausoleum'),
+            O('Ghostflame Dragon', 'Gravesite Plain'),
+            O('Demi-Human Swordmaster Onze', 'Belurat Gaol'),
+            O('Death Knight', 'Fog Rift Catacombs'),
+            O('Chief Bloodfiend', 'Rivermouth Cave'),
+            O('Logur, the Beast Claw', 'Gravesite Plain'),
+            O('Ancient Dragon-Man', "Dragon's Pit"),
+            O('Magma Wyrm', "Dragon's Pit"),
+            O('Red Bear', 'Northern Nameless Mausoleum'),
+            O('Black Knight Garrew', 'Fog Rift Fort'),
+            O('Lamenter', "Lamenter's Gaol")
+          ]),
+          S('scadu', 'Scadu Altus', 'Moorth · Bonny Village · the Cathedral of Manus Metyr', [
+            O('Ralva, the Great Red Bear', 'Scadu Altus'),
+            O('Black Knight Edredd', 'Fort of Reprimand'),
+            O('Curseblade Labirith', 'Bonny Gaol'),
+            O('Ghostflame Dragon', 'Moorth Highway'),
+            O('Dryleaf Dane', 'Moorth Ruins'),
+            O('Furnace Golem', 'Scadu Altus · Highroad Cross'),
+            O('Furnace Golem', 'Ruins of Unte'),
+            O('Furnace Golem', 'Ellac River'),
+            O('Rakshasa', 'Eastern Nameless Mausoleum'),
+            O('Death Knight', 'Scorpion River Catacombs'),
+            O('Metyr, Mother of Fingers', 'Finger Ruins of Miyr')
+          ]),
+          S('shadowkeep', 'Shadow Keep', 'The Impaler\u2019s fortress and the Scadutree Base', [
+            N('messmer', 'Messmer the Impaler', 'Shadow Keep · Specimen Storehouse', ['dancing-lion'], 'm'),
+            O('Golden Hippopotamus', 'Shadow Keep'),
+            O('Scadutree Avatar', 'Scadutree Base')
+          ]),
+          S('rauh', 'Ancient Ruins of Rauh', 'The Church of the Bud and Rauh Base', [
+            N('romina', 'Romina, Saint of the Bud', 'Church of the Bud, Rauh', ['messmer'], 'm'),
+            O('Furnace Golem', 'Church District Highroad'),
+            O('Furnace Golem', 'Ancient Ruins of Rauh · West'),
+            O('Rugalea, the Great Red Bear', 'Rauh Base'),
+            O('Crucible Knight Devonia', 'Ancient Ruins of Rauh'),
+            O('Divine Beast Dancing Lion', 'Ancient Ruins of Rauh')
+          ]),
+          S('cerulean', 'Cerulean Coast', 'Stone Coffin Fissure · Charo\u2019s Hidden Grave', [
+            O('Putrescent Knight', 'Stone Coffin Fissure'),
+            O('Dancer of Ranah', 'Southern Nameless Mausoleum'),
+            O('Demi-Human Queen Marigga', 'Cerulean Coast'),
+            O('Ghostflame Dragon', 'Cerulean Coast'),
+            O('Tibia Mariner', "Charo's Hidden Grave"),
+            O('Death Rite Bird', "Charo's Hidden Grave"),
+            O('Furnace Golem', "Charo's Hidden Grave")
+          ]),
+          S('jagged', 'Jagged Peak', 'The dragons\u2019 ascent', [
+            O('Jagged Peak Drake Duo', 'Foot of the Jagged Peak'),
+            O('Jagged Peak Drake', 'Jagged Peak'),
+            O('Ancient Dragon Senessax', 'Jagged Peak'),
+            O('Bayle the Dread', 'Jagged Peak')
+          ]),
+          S('abyssal', 'Abyssal Woods', 'Darklight Catacombs and Midra\u2019s Manse', [
+            O('Jori, Elder Inquisitor', 'Darklight Catacombs'),
+            O('Midra, Lord of Frenzied Flame', "Midra's Manse, Abyssal Woods")
+          ]),
+          S('scaduview', 'Scaduview & Hinterland', 'Beyond the Shadow Keep\u2019s back gate', [
+            O('Commander Gaius', 'Shadow Keep · Back Gate'),
+            O('Fallingstar Beast', 'Fingerstone Hill, Scaduview'),
+            O('Tree Sentinel Duo', 'Hinterland, Scaduview')
+          ]),
+          S('enir', 'Enir-Ilim', 'The tower at the end of the Realm of Shadow', [
+            N('consort-radahn', 'Promised Consort Radahn', 'Enir-Ilim', ['romina'], 'mf')
+          ])
+        ])
+      ]
+    },
+    {
+      id: 'nr', tab: 'Nightreign', title: 'Nightreign', edition: 'Elden Ring · The Forsaken Hollows',
+      realm: 'Limveld', victory: 'Night Vanquished',
+      tagline: 'Three days. A closing ring of rain. Endure the encroaching night, and bring down the Nightlord at its end.',
+      views: [V('main', 'Nightlords', [
+        S('nightlords', 'The Nightlords', 'Felling Gladius opens every other expedition. Each Everdark Sovereign waits behind its own Nightlord.', [
+          N('gladius', 'Gladius, Beast of Night', 'Expedition · Tricephalos', [], 'm'),
+          N('ev-gladius', 'Gladius, Beast of Night', 'Everdark Sovereign · Tricephalos', ['gladius'], 'moe'),
+          N('adel', 'Adel, Baron of Night', 'Expedition · Gaping Jaw', ['gladius']),
+          N('ev-adel', 'Adel, Baron of Night', 'Everdark Sovereign · Gaping Jaw', ['adel'], 'oe'),
+          N('gnoster', 'Gnoster, Wisdom of Night', 'Expedition · Sentient Pest', ['gladius']),
+          N('ev-gnoster', 'Gnoster, Wisdom of Night', 'Everdark Sovereign · Sentient Pest', ['gnoster'], 'oe'),
+          N('maris', 'Maris, Fathom of Night', 'Expedition · Augur', ['gladius']),
+          N('ev-maris', 'Maris, Fathom of Night', 'Everdark Sovereign · Augur', ['maris'], 'oe'),
+          N('libra', 'Libra, Creature of Night', 'Expedition · Equilibrious Beast', ['gladius']),
+          N('ev-libra', 'Libra, Creature of Night', 'Everdark Sovereign · Equilibrious Beast', ['libra'], 'oe'),
+          N('fulghor', 'Fulghor, Champion of Nightglow', 'Expedition · Darkdrift Knight', ['gladius']),
+          N('ev-fulghor', 'Fulghor, Champion of Nightglow', 'Everdark Sovereign · Darkdrift Knight', ['fulghor'], 'oe'),
+          N('caligo', 'Caligo, Miasma of Night', 'Expedition · Fissure in the Fog', ['gladius']),
+          N('ev-caligo', 'Caligo, Miasma of Night', 'Everdark Sovereign · Fissure in the Fog', ['caligo'], 'oe'),
+          N('harmonia', 'Weapon-Bequeathed Harmonia', 'Expedition · Balancers', ['gladius'], 'd', 'The Forsaken Hollows'),
+          N('ev-harmonia', 'Weapon-Bequeathed Harmonia', 'Everdark Sovereign · Balancers', ['harmonia'], 'ode', 'The Forsaken Hollows'),
+          N('heolstor', 'Heolstor, the Nightlord', 'Expedition · Night Aspect', ['gladius'], 'f'),
+          N('straghess', 'Traitorous Straghess', 'Expedition · Dreglord', ['gladius'], 'd', 'The Forsaken Hollows')
+        ])
+      ])]
+    }
+  ];
+
+  /* =====================================================================
+     Indexing
+     ===================================================================== */
+  var GAME_BY_ID = {};
+  function slug(s) {
+    return String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  GAMES.forEach(function (g) {
+    GAME_BY_ID[g.id] = g;
+    g.bosses = {}; g.all = []; g.legacy = {};
+    g.views.forEach(function (v) {
+      v.game = g; v.count = 0; v.all = [];
+      v.sections.forEach(function (s) {
+        s.view = v;
+        s.nodes = s.nodes.map(function (raw) {
+          var f = raw.flags;
+          var key = raw.key || (slug(raw.name) + '@' + slug(raw.loc));
+          var base = key, k = 2;
+          while (g.bosses[key]) key = base + '-' + (k++);
+          var b = {
+            key: key, name: raw.name, loc: raw.loc, req: raw.req.slice(), note: raw.note,
+            spine: f.indexOf('m') > -1, optional: f.indexOf('o') > -1, dlc: f.indexOf('d') > -1,
+            final: f.indexOf('f') > -1, everdark: f.indexOf('e') > -1,
+            game: g, view: v, section: s, num: ++v.count, deps: []
+          };
+          g.bosses[key] = b; g.all.push(b); v.all.push(b);
+          g.legacy[slug(raw.name) + '.' + slug(raw.loc)] = key;   // v1 save ids were game.category.name.location
+          return b;
+        });
+      });
+    });
+    g.all.forEach(function (b) {
+      b.req = b.req.filter(function (r) {
+        if (!g.bosses[r]) { console.warn('[tracker] ' + g.id + ': unknown prerequisite "' + r + '" on ' + b.key); return false; }
+        return true;
+      });
+      b.req.forEach(function (r) { g.bosses[r].deps.push(b.key); });
+    });
+  });
+
+  /* =====================================================================
+     Skill-tree layout (grid units). Main-route bosses form the centre column;
+     each branch grows outward: depth 1 sits beside its parent, deeper bosses
+     stack in the outer column. Computed once; positions never depend on progress.
+     ===================================================================== */
+  function layoutSection(s) {
+    var inSec = {}, kids = {}, roots = [], pos = {}, occ = {}, toggle = 1;
+    s.nodes.forEach(function (b) { inSec[b.key] = b; });
+    s.nodes.forEach(function (b) {
+      b.anchor = null;
+      if (b.spine) return;
+      for (var i = 0; i < b.req.length; i++) if (inSec[b.req[i]]) { b.anchor = b.req[i]; break; }
+      if (b.anchor) (kids[b.anchor] = kids[b.anchor] || []).push(b); else roots.push(b);
+    });
+    function k(r, c) { return r + ',' + c; }
+    function free(r, c) { return !occ[k(r, c)]; }
+    function take(b, r, c) { pos[b.key] = { r: r, c: c }; occ[k(r, c)] = b.key; }
+    var seen = {};
+    function shape(b, depth) {
+      if (seen[b.key]) return { cells: [], h: 0 };
+      seen[b.key] = 1;
+      var cells = [[0, Math.min(depth, 2), b]], ks = kids[b.key] || [], r, h;
+      if (!ks.length) h = 1;
+      else {
+        r = depth === 1 ? 0 : 1;
+        ks.forEach(function (kid) {
+          var sh = shape(kid, depth === 1 ? 2 : depth + 1);
+          sh.cells.forEach(function (c) { cells.push([c[0] + r, c[1], c[2]]); });
+          r += sh.h;
+        });
+        h = Math.max(1, r);
+      }
+      return { cells: cells, h: h };
+    }
+    function fits(cells, st, sg) { return cells.every(function (c) { return free(st + c[0], sg * c[1]); }); }
+    function placeBranch(b, anchorRow) {
+      var sh = shape(b, 1);
+      if (!sh.cells.length) return;
+      var signs = toggle > 0 ? [1, -1] : [-1, 1], best = null;
+      signs.forEach(function (sg) {
+        var st = anchorRow;
+        while (!fits(sh.cells, st, sg)) st++;
+        if (!best || st < best.st) best = { st: st, sg: sg };
+      });
+      toggle = -best.sg;
+      sh.cells.forEach(function (c) { take(c[2], best.st + c[0], best.sg * c[1]); });
+    }
+    var spine = s.nodes.filter(function (b) { return b.spine; });
+    var main = spine.filter(function (b) { return !b.final; });
+    var fin = spine.filter(function (b) { return b.final; });
+    main.forEach(function (b, i) { take(b, i, 0); });
+    main.forEach(function (b) { (kids[b.key] || []).forEach(function (kid) { placeBranch(kid, pos[b.key].r); }); });
+    roots.forEach(function (b) { if ((kids[b.key] || []).length) placeBranch(b, 0); });
+    var leafCols = spine.length ? [-1, 1, -2, 2] : [0, -1, 1, -2, 2];
+    roots.forEach(function (b) {
+      if ((kids[b.key] || []).length) return;
+      var best = null;
+      leafCols.forEach(function (c) { var r = 0; while (!free(r, c)) r++; if (!best || r < best.r) best = { r: r, c: c }; });
+      take(b, best.r, best.c);
+    });
+    function maxRow() { var m = -1; Object.keys(pos).forEach(function (key) { if (pos[key].r > m) m = pos[key].r; }); return m; }
+    if (fin.length) {
+      var base = maxRow() + 1;
+      fin.forEach(function (b, i) { take(b, base + i, 0); });
+      fin.forEach(function (b) { (kids[b.key] || []).forEach(function (kid) { placeBranch(kid, pos[b.key].r); }); });
+    }
+    s.nodes.forEach(function (b) { if (!pos[b.key]) { var r = maxRow() + 1; take(b, r, spine.length ? 1 : 0); } }); // safety net
+    var R = 0;
+    Object.keys(pos).forEach(function (key) { R = Math.max(R, Math.abs(pos[key].c)); });
+
+    // Connectors: the structural parent always; other same-section prerequisites only when the route is short and clean.
+    var links = [];
+    s.nodes.forEach(function (b) {
+      var local = b.req.filter(function (r) { return inSec[r]; });
+      if (!local.length) return;
+      var primary = b.spine ? (local.filter(function (r) { return inSec[r].spine; })[0] || local[0]) : b.anchor;
+      local.forEach(function (r) {
+        var a = pos[r], t = pos[b.key];
+        var simple = (a.c === t.c && t.r === a.r + 1) || (Math.abs(a.c - t.c) === 1 && Math.abs(a.r - t.r) <= 1);
+        if (r === primary || simple) links.push({ from: r, to: b.key, primary: r === primary, trunk: b.spine && inSec[r].spine });
+      });
+    });
+    // Labels for prerequisites that live in another region / tab.
+    var stubs = [];
+    s.nodes.forEach(function (b) {
+      var foreign = b.req.filter(function (r) { return !inSec[r]; });
+      if (!foreign.length || b.req.some(function (r) { return inSec[r]; })) return;
+      var names = [];
+      foreign.forEach(function (r) {
+        var o = b.game.bosses[r];
+        var label = o.view !== b.view ? o.view.name : o.section.name;
+        if (names.indexOf(label) < 0) names.push(label);
+      });
+      stubs.push({ key: b.key, label: names.length === 1 ? 'from ' + names[0] : 'from ' + names.length + ' regions' });
+    });
+    s.layout = { pos: pos, occ: occ, R: R, rows: maxRow() + 1, links: links, stubs: stubs, hasSpine: spine.length > 0 };
+  }
+  GAMES.forEach(function (g) { g.views.forEach(function (v) { v.sections.forEach(layoutSection); }); });
+
+  /* =====================================================================
+     Persistence (localStorage) with v1 -> v2 migration
+     ===================================================================== */
+  var STORAGE_KEY = 'soulsborne-boss-tracker.v2';
+  var LEGACY_KEY = 'soulsborne-boss-tracker.v1';
+  var CYCLES = ['NG', 'NG+', 'NG+2', 'NG+3', 'NG+4', 'NG+5', 'NG+6', 'NG+7', 'custom'];
+  var storageOK = true, loadWarning = '', loadNote = '', state;
+
+  function defaultState() { return { v: 2, activeGame: GAMES[0].id, games: {} }; }
+  function storageAvailable() {
+    try { var t = '__sbt_probe__'; window.localStorage.setItem(t, '1'); window.localStorage.removeItem(t); return true; }
+    catch (e) { return false; }
+  }
+  function str(v, fb) { return typeof v === 'string' ? v : fb; }
+  function cleanRecord(rec, runId) {
+    if (!rec || !validDate(rec.date) || !validTime(rec.time)) return null;
+    var a = Number(rec.attempts);
+    if (!Number.isInteger(a) || a < 1 || a > 99999) return null;
+    return { date: rec.date, time: rec.time, attempts: a, runId: runId, recorded: str(rec.recorded, ''), updated: str(rec.updated, '') };
+  }
+  function cleanRun(r) {
+    if (!r || typeof r.id !== 'string' || !r.id) return null;
+    var run = {
+      id: r.id, name: (str(r.name, '').trim() || 'Unnamed Journey').slice(0, 40),
+      cycle: CYCLES.indexOf(r.cycle) > -1 ? r.cycle : 'NG', custom: str(r.custom, '').slice(0, 24),
+      created: str(r.created, ''), defeats: {}
+    };
+    if (run.cycle === 'custom' && !run.custom.trim()) run.custom = 'Custom';
+    var d = r.defeats && typeof r.defeats === 'object' ? r.defeats : {};
+    Object.keys(d).forEach(function (key) { var c = cleanRecord(d[key], run.id); if (c) run.defeats[key] = c; });
+    if (r.legacy && typeof r.legacy === 'object') {
+      var L = {};
+      Object.keys(r.legacy).forEach(function (key) { var c = cleanRecord(r.legacy[key], run.id); if (c) L[key] = c; });
+      if (Object.keys(L).length) run.legacy = L;
+    }
+    return run;
+  }
+  function sanitize(raw) {
+    var s = defaultState();
+    if (!raw || typeof raw !== 'object') return s;
+    if (GAME_BY_ID[raw.activeGame]) s.activeGame = raw.activeGame;
+    if (raw.migratedFrom) { s.migratedFrom = str(raw.migratedFrom, ''); s.migratedAt = str(raw.migratedAt, ''); }
+    var games = raw.games && typeof raw.games === 'object' ? raw.games : {};
+    Object.keys(games).forEach(function (gid) {
+      var game = GAME_BY_ID[gid], g = games[gid];
+      if (!game || !g || typeof g !== 'object') return;
+      var out = { activeRun: null, activeView: game.views[0].id, runs: [] }, seen = {};
+      if (game.views.some(function (v) { return v.id === g.activeView; })) out.activeView = g.activeView;
+      (Array.isArray(g.runs) ? g.runs : []).forEach(function (r) {
+        var run = cleanRun(r);
+        if (run && !seen[run.id]) { seen[run.id] = 1; out.runs.push(run); }
+      });
+      out.activeRun = out.runs.some(function (r) { return r.id === g.activeRun; }) ? g.activeRun : (out.runs[0] ? out.runs[0].id : null);
+      s.games[gid] = out;
+    });
+    return s;
+  }
+  /* v1 stored defeats under ids like "ds1.main.asylum-demon.northern-undead-asylum".
+     Every boss keeps its exact name + location in v2, so each old id maps to its new key.
+     Anything that cannot be matched is kept on the run under "legacy" instead of being dropped. */
+  var V1_ALIASES = { sekiro: { 'corrupted-monk.mibu-village': 'monk-illusion' } };   // older v1 spellings
+  var V1_VIEW = { great: 'lands', field: 'lands', shadow: 'shadow', shadowfield: 'shadow', chalice: 'hunt', hunt: 'hunt', bosses: 'bosses', mini: 'mini', main: 'main' };
+  function migrateV1(raw) {
+    var out = { v: 2, activeGame: raw && raw.activeGame, games: {}, migratedFrom: 'v1', migratedAt: new Date().toISOString() };
+    var moved = 0, kept = 0;
+    var games = raw && raw.games && typeof raw.games === 'object' ? raw.games : {};
+    Object.keys(games).forEach(function (gid) {
+      var game = GAME_BY_ID[gid], g = games[gid];
+      if (!game || !g) return;
+      var runs = (Array.isArray(g.runs) ? g.runs : []).map(function (r) {
+        if (!r || typeof r !== 'object') return r;
+        var nr = { id: r.id, name: r.name, cycle: r.cycle, custom: r.custom, created: r.created, defeats: {}, legacy: {} };
+        var d = r.defeats && typeof r.defeats === 'object' ? r.defeats : {};
+        Object.keys(d).forEach(function (oldId) {
+          var parts = oldId.split('.');
+          var sig = parts.length >= 4 && parts[0] === gid ? parts[2] + '.' + parts[3] : '';
+          var key = sig ? (game.legacy[sig] || (V1_ALIASES[gid] || {})[sig] || null) : null;
+          if (key && !nr.defeats[key]) { nr.defeats[key] = d[oldId]; moved++; }
+          else { nr.legacy[oldId] = d[oldId]; kept++; }
+        });
+        return nr;
+      });
+      out.games[gid] = { activeRun: g.activeRun, activeView: V1_VIEW[g.activeCat] || game.views[0].id, runs: runs };
+    });
+    return { state: out, moved: moved, kept: kept };
+  }
+  function load() {
+    storageOK = storageAvailable();
+    if (!storageOK) { state = defaultState(); return; }
+    var raw2 = null, raw1 = null;
+    try { raw2 = window.localStorage.getItem(STORAGE_KEY); raw1 = window.localStorage.getItem(LEGACY_KEY); } catch (e) { /* handled below */ }
+    if (raw2 != null) {
+      try { state = sanitize(JSON.parse(raw2)); return; }
+      catch (e) {
+        try { window.localStorage.setItem(STORAGE_KEY + '.corrupt.' + Date.now(), raw2); } catch (_) {}
+        loadWarning = 'Saved data could not be read. A backup copy was kept and a fresh chronicle was started.';
+        state = defaultState();
+        return;
+      }
+    }
+    if (raw1 != null) {
+      try {
+        var m = migrateV1(JSON.parse(raw1));
+        state = sanitize(m.state);
+        persist();   // the v1 entry is left untouched as a backup
+        loadNote = 'Your earlier progress was carried over (' + plural(m.moved, 'defeat record', 'defeat records') + ' and every playthrough). The original save is kept as a backup.';
+        return;
+      } catch (e) {
+        loadWarning = 'Your earlier save could not be read, so it was left untouched and a new chronicle was started.';
+      }
+    }
+    state = defaultState();
+  }
+  function persist() {
+    if (!storageOK) return;
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (e) { storageOK = false; toast('Progress could not be saved — browser storage is unavailable or full.'); }
+  }
+
+  /* =====================================================================
+     State helpers & progression rules
+     ===================================================================== */
+  function uid() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function makeRun(name, cycle, custom) { return { id: uid(), name: name, cycle: cycle, custom: custom || '', created: new Date().toISOString(), defeats: {} }; }
+  function gameState(gid) {
+    var gs = state.games[gid];
+    if (!gs) {
+      var run = makeRun('First Journey', 'NG', '');
+      gs = state.games[gid] = { activeRun: run.id, activeView: GAME_BY_ID[gid].views[0].id, runs: [run] };
+      persist();
+    }
+    return gs;
+  }
+  function getRun(gs, id) { for (var i = 0; i < gs.runs.length; i++) if (gs.runs[i].id === id) return gs.runs[i]; return null; }
+  function activeRun(gs) { return getRun(gs, gs.activeRun); }
+  function activeView(g, gs) { for (var i = 0; i < g.views.length; i++) if (g.views[i].id === gs.activeView) return g.views[i]; return g.views[0]; }
+  function cycleLabel(run) { return run.cycle === 'custom' ? (run.custom || 'Custom') : run.cycle; }
+
+  // A boss is revealed when every one of its prerequisites is defeated in THIS playthrough.
+  function unlocked(run, b) { for (var i = 0; i < b.req.length; i++) if (!run.defeats[b.req[i]]) return false; return true; }
+  function status(run, b) { return run.defeats[b.key] ? 'defeated' : (unlocked(run, b) ? 'available' : 'sealed'); }
+  function availableSet(g, run) { var s = {}; g.all.forEach(function (b) { if (status(run, b) === 'available') s[b.key] = 1; }); return s; }
+  function countDefeated(list, run) { var n = 0; list.forEach(function (b) { if (run.defeats[b.key]) n++; }); return n; }
+  function countAvailable(list, run) { var n = 0; list.forEach(function (b) { if (status(run, b) === 'available') n++; }); return n; }
+  // Every recorded boss that (directly or indirectly) depends on `key`.
+  function dependentsDefeated(g, run, key) {
+    var out = [], seen = {}, queue = g.bosses[key].deps.slice();
+    while (queue.length) {
+      var k = queue.shift();
+      if (seen[k]) continue;
+      seen[k] = 1;
+      if (run.defeats[k]) out.push(k);
+      queue = queue.concat(g.bosses[k].deps);
+    }
+    return out;
+  }
+
+  /* =====================================================================
+     Utilities
+     ===================================================================== */
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function nowParts() { var d = new Date(); return { date: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), time: pad(d.getHours()) + ':' + pad(d.getMinutes()) }; }
+  function validDate(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var p = s.split('-').map(Number), dt = new Date(p[0], p[1] - 1, p[2]);
+    return p[0] >= 1900 && p[0] <= 2999 && dt.getFullYear() === p[0] && dt.getMonth() === p[1] - 1 && dt.getDate() === p[2];
+  }
+  function validTime(s) { return typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s); }
+  function fmtDate(s, short) {
+    var p = s.split('-').map(Number);
+    try { return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString(undefined, short ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); }
+    catch (e) { return s; }
+  }
+  function fmtTime(s) { var p = s.split(':').map(Number); try { return new Date(2000, 0, 1, p[0], p[1]).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); } catch (e) { return s; } }
+  function displayName(b) { return b.everdark ? b.name + ' (Everdark)' : b.name; }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function listNames(names) {
+    if (names.length <= 1) return names.join('');
+    if (names.length <= 3) return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+    return names.slice(0, 2).join(', ') + ' and ' + (names.length - 2) + ' more';
+  }
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function compactMode() { return !!(window.matchMedia && window.matchMedia('(max-width: 640px)').matches); }
+  function metrics() {
+    return compactMode()
+      ? { W: 150, H: 138, GX: 26, GY: 36, PX: 14, PY: 32 }
+      : { W: 184, H: 132, GX: 54, GY: 42, PX: 26, PY: 34 };
+  }
+
+  var ICON_LOCK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
+  var ICON_PLUS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>';
+  var ICON_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5" opacity=".55"/><path d="M5 8.3 7.1 10.3 11 6"/></svg>';
+  var SIGIL = '<svg class="sigil" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><circle cx="24" cy="24" r="21" opacity=".5"/><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="4"/><path d="M24 1v8M24 39v8M1 24h8M39 24h8"/><path d="M24 9 27 24 24 39 21 24Z" opacity=".7"/></svg>';
+
+  /* =====================================================================
+     DOM refs & UI state
+     ===================================================================== */
+  var app = document.getElementById('app');
+  var tabsEl = document.getElementById('tabs');
+  var page = document.getElementById('page');
+  var modalRoot = document.getElementById('modal-root');
+  var toastEl = document.getElementById('toast');
+  var victoryEl = document.getElementById('victory');
+  var veil = document.getElementById('veil');
+  var fx = { fresh: {}, defeated: null };   // one-shot animation hints for the next render
+  var savedScroll = {};                     // horizontal scroll per tree section
+  var lastCompact = compactMode();
+  var availCursor = -1;
+  var isHttp = /^https?:$/.test(location.protocol);
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  var installBtn = document.getElementById('install-btn');
+  var menuBtn = document.getElementById('menu-btn');
+  var deferredInstall = null, storagePersisted = false;
+  var BACKUP_APP = 'soulsborne-boss-tracker';
+  var SCROLL_HINT = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'swipe' : 'scroll') + ' ↔';
+  var THEME_COLOR = { des: '#0d0d09', ds1: '#0e0c0a', ds2: '#0c0d0d', ds3: '#0c0c0d', bb: '#060709', sekiro: '#0b0d0f', er: '#0c0b0c', nr: '#04060d' };
+
+  /* =====================================================================
+     Rendering
+     ===================================================================== */
+  function buildTabs() {
+    tabsEl.innerHTML = GAMES.map(function (g) {
+      return '<button class="tab" role="tab" type="button" id="tab-' + g.id + '" data-game="' + g.id + '" aria-controls="app" aria-selected="false" tabindex="-1">' + esc(g.tab) + '</button>';
+    }).join('');
+  }
+  function syncTabs() {
+    Array.prototype.forEach.call(tabsEl.children, function (t) {
+      var on = t.getAttribute('data-game') === state.activeGame;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+  }
+  function heroHTML(g) {
+    return '<section class="hero">' + SIGIL + '<div class="realm">' + esc(g.realm) + '</div><h1 class="game-title">' + esc(g.title) + '</h1>' +
+      '<div class="edition">' + esc(g.edition) + '</div><div class="divider" aria-hidden="true"><i></i></div><p class="tagline">' + esc(g.tagline) + '</p></section>';
+  }
+  function runbarHTML(gs, run) {
+    if (!run) return '';
+    var opts = gs.runs.map(function (r) {
+      return '<option value="' + esc(r.id) + '"' + (r.id === run.id ? ' selected' : '') + '>' + esc(r.name) + ' · ' + esc(cycleLabel(r)) + '</option>';
+    }).join('');
+    return '<section class="panel runbar" aria-label="Playthrough"><div class="run-pick"><label for="run-select">Playthrough</label>' +
+      '<div class="select-row"><div class="select-wrap"><select id="run-select" data-change="run">' + opts + '</select></div>' +
+      '<span class="cycle-badge" title="New Game cycle">' + esc(cycleLabel(run)) + '</span></div></div>' +
+      '<div class="run-actions"><button class="btn" type="button" data-action="run-new">' + ICON_PLUS + 'New</button>' +
+      '<button class="btn" type="button" data-action="run-edit">Edit</button>' +
+      '<button class="btn danger" type="button" data-action="run-reset">Reset</button>' +
+      '<button class="btn danger" type="button" data-action="run-delete">Delete</button></div></section>';
+  }
+  function viewsHTML(g, view, run) {
+    if (g.views.length < 2) return '';
+    return '<div class="views" role="tablist" aria-label="Boss trees">' + g.views.map(function (v) {
+      return '<button class="view" type="button" role="tab" data-action="view" data-view="' + v.id + '" aria-selected="' + (v === view) + '">' +
+        esc(v.name) + '<span class="n">' + countDefeated(v.all, run) + '/' + v.all.length + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function progressHTML(g, view, run) {
+    var total = view.all.length, d = countDefeated(view.all, run), a = countAvailable(view.all, run);
+    var pct = total ? Math.round(d / total * 1000) / 10 : 0;
+    var h = '<div class="progress"><div class="count">' + d + ' / ' + total + '<small>Defeated</small></div>' +
+      '<div class="bar" role="progressbar" aria-label="' + esc(view.name) + ' progress" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + d + '"><i style="width:' + pct + '%"></i></div>' +
+      '<span class="avail">' + plural(a, 'foe', 'foes') + ' available</span>' +
+      (a ? '<button class="btn small ghost" type="button" data-action="next-available">Next available ↓</button>' : '') + '</div>';
+    var hasEv = view.all.some(function (b) { return b.everdark; });
+    h += '<div class="legend" aria-hidden="true"><span><i class="lg av"></i>Available</span><span><i class="lg df"></i>Defeated</span><span><i class="lg se"></i>Sealed</span>' +
+      '<span>◆ Main story</span><span><i class="lg op"></i>◇ Optional</span>' + (hasEv ? '<span><i class="lg ev"></i>Everdark Sovereign</span>' : '') + '</div>';
+    if (view.sections.length > 1) {
+      h += '<nav class="chips" aria-label="Jump to region">' + view.sections.map(function (s) {
+        var av = countAvailable(s.nodes, run);
+        return '<button class="chip' + (av ? ' has-av' : '') + '" type="button" data-action="jump-sec" data-sec="' + s.id + '">' + esc(s.name) + '<b>' + countDefeated(s.nodes, run) + '/' + s.nodes.length + '</b></button>';
+      }).join('') + '</nav>';
+    }
+    return h;
+  }
+  function orthPath(pts, rad) {
+    var p = pts.filter(function (pt, i) { return i === 0 || pt[0] !== pts[i - 1][0] || pt[1] !== pts[i - 1][1]; });
+    var d = 'M' + p[0][0] + ' ' + p[0][1];
+    for (var i = 1; i < p.length - 1; i++) {
+      var a = p[i - 1], b = p[i], c = p[i + 1];
+      var d1 = Math.hypot(b[0] - a[0], b[1] - a[1]), d2 = Math.hypot(c[0] - b[0], c[1] - b[1]);
+      var r = Math.min(rad, d1 / 2, d2 / 2);
+      var s1 = [b[0] - (b[0] - a[0]) / d1 * r, b[1] - (b[1] - a[1]) / d1 * r];
+      var s2 = [b[0] + (c[0] - b[0]) / d2 * r, b[1] + (c[1] - b[1]) / d2 * r];
+      d += ' L' + s1[0].toFixed(1) + ' ' + s1[1].toFixed(1) + ' Q' + b[0] + ' ' + b[1] + ' ' + s2[0].toFixed(1) + ' ' + s2[1].toFixed(1);
+    }
+    var last = p[p.length - 1];
+    return d + ' L' + last[0] + ' ' + last[1];
+  }
+  function sectionHTML(g, run, s, M) {
+    var L = s.layout, W = M.W, H = M.H, cols = 2 * L.R + 1;
+    var width = M.PX * 2 + cols * W + (cols - 1) * M.GX, height = M.PY * 2 + L.rows * H + Math.max(0, L.rows - 1) * M.GY;
+    function X(c) { return M.PX + (c + L.R) * (W + M.GX); }
+    function Y(r) { return M.PY + r * (H + M.GY); }
+    function off(a) { return ((a.r % 3) - 1) * Math.round(M.GX / 7); }   // stagger gutters so separate branches never merge
+    function route(a, t) {
+      var ax = X(a.c), ay = Y(a.r), tx = X(t.c), ty = Y(t.r);
+      if (a.c === t.c) {
+        var clear = t.r > a.r;
+        for (var r = a.r + 1; clear && r < t.r; r++) if (L.occ[r + ',' + a.c]) clear = false;
+        if (clear) return orthPath([[ax + W / 2, ay + H], [tx + W / 2, ty]], 12);
+        var side = a.c < 0 ? -1 : 1, sx = side > 0 ? ax + W : ax, gx = (side > 0 ? sx + M.GX / 2 : sx - M.GX / 2) + off(a);
+        return orthPath([[sx, ay + H / 2], [gx, ay + H / 2], [gx, ty + H / 2], [sx, ty + H / 2]], 12);
+      }
+      var dir = t.c > a.c ? 1 : -1, sx2 = dir > 0 ? ax + W : ax, ex = dir > 0 ? tx : tx + W, sy = ay + H / 2, ey = ty + H / 2;
+      if (sy === ey) return orthPath([[sx2, sy], [ex, ey]], 12);
+      var g2 = (dir > 0 ? sx2 + M.GX / 2 : sx2 - M.GX / 2) + off(a);
+      return orthPath([[sx2, sy], [g2, sy], [g2, ey], [ex, ey]], 12);
+    }
+    var svg = '';
+    L.links.forEach(function (lk) {
+      var src = g.bosses[lk.from], dst = g.bosses[lk.to];
+      var cls = 'lk' + (lk.primary ? '' : ' sec') + (lk.trunk ? ' trunkline' : '');
+      if (run.defeats[src.key]) {
+        var ds = status(run, dst);
+        cls += ds === 'defeated' ? ' done' : ds === 'available' ? ' open' : ' lit';
+      }
+      var fresh = fx.fresh[dst.key] && run.defeats[src.key];
+      svg += '<path class="' + cls + (fresh ? ' fresh' : '') + '"' + (fresh ? ' pathLength="1"' : '') + ' d="' + route(L.pos[lk.from], L.pos[lk.to]) + '"/>';
+    });
+    var trunk = '';
+    if (L.hasSpine) {
+      var spineRows = s.nodes.filter(function (b) { return b.spine; }).map(function (b) { return L.pos[b.key].r; });
+      var top = Y(Math.min.apply(null, spineRows)) - 14, bottom = Y(Math.max.apply(null, spineRows)) + H + 14;
+      trunk = '<div class="trunk" style="left:' + (X(0) - 12) + 'px;width:' + (W + 24) + 'px;top:' + top + 'px;height:' + (bottom - top) + 'px"></div>';
+    }
+    var stubs = L.stubs.map(function (st) {
+      var p = L.pos[st.key];
+      return '<span class="stub" style="left:' + (X(p.c) + W / 2) + 'px;top:' + (Y(p.r) - 22) + 'px">' + esc(st.label) + '</span>';
+    }).join('');
+    var nodes = s.nodes.map(function (b) { var p = L.pos[b.key]; return nodeHTML(run, b, X(p.c), Y(p.r), W, H); }).join('');
+    var d = countDefeated(s.nodes, run), av = countAvailable(s.nodes, run);
+    return '<section class="tsec" id="sec-' + s.id + '" aria-labelledby="sech-' + s.id + '">' +
+      '<header class="tsec-head"><div><h3 id="sech-' + s.id + '">' + esc(s.name) + '</h3>' + (s.sub ? '<p>' + esc(s.sub) + '</p>' : '') + '</div>' +
+      '<div class="tsec-count"><b>' + d + '/' + s.nodes.length + '</b>defeated' + (av ? '<span class="av">· ' + av + ' available</span>' : '') + '<span class="swipe-hint" aria-hidden="true">· ' + SCROLL_HINT + '</span></div></header>' +
+      '<div class="tscroll-wrap"><div class="tscroll" data-sec="' + s.id + '"><div class="tree" style="width:' + width + 'px;height:' + height + 'px">' + trunk +
+      '<svg class="links" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '" aria-hidden="true">' + svg + '</svg>' +
+      stubs + nodes + '</div></div></div></section>';
+  }
+  function nodeHTML(run, b, x, y, W, H) {
+    var st = status(run, b);
+    var cls = 'node st-' + st + (b.optional ? ' t-opt' : ' t-main') + (b.everdark ? ' ev' : '') + (b.final ? ' fin' : '') +
+      (fx.fresh[b.key] && st === 'available' ? ' fresh' : '') + (fx.defeated === b.key ? ' just-defeated' : '');
+    var style = 'left:' + x + 'px;top:' + y + 'px;width:' + W + 'px;height:' + H + 'px';
+    var open = '<button type="button" class="' + cls + '" style="' + style + '" data-action="node" data-key="' + esc(b.key) + '"';
+    if (st === 'sealed') {
+      var pips = b.req.length > 1 ? '<span class="pips" aria-hidden="true">' + b.req.map(function (r) { return '<i class="' + (run.defeats[r] ? 'on' : '') + '"></i>'; }).join('') + '</span>' : '';
+      return open + ' aria-label="Sealed boss number ' + b.num + '. Show its requirements.">' +
+        '<span class="s-no">No. ' + b.num + '</span><span class="s-lock">' + ICON_LOCK + '</span><span class="s-txt">Sealed</span>' + pips + '</button>';
+    }
+    var tag = b.everdark ? 'Everdark' : b.final ? 'Final boss' : b.dlc ? 'DLC' : b.optional ? 'Optional' : 'Main';
+    var head = '<span class="n-head"><span class="n-no">No. ' + b.num + '</span><span class="n-tag"><span class="g">' + (b.optional ? '◇' : '◆') + '</span>' + tag + '</span></span>';
+    var body = '<span class="n-name">' + esc(b.name) + '</span><span class="n-loc">' + esc(b.loc) + '</span>';
+    if (st === 'available') {
+      return open + ' title="' + esc(b.name + ' — ' + b.loc + (b.note ? ' (' + b.note + ')' : '')) + '" aria-label="' + esc(b.name) + ', ' + esc(b.loc) + '. Available. Record defeat.">' +
+        head + body + '<span class="n-cta">Record Defeat</span></button>';
+    }
+    var rec = run.defeats[b.key];
+    return open + ' title="' + esc(b.name + ' — ' + b.loc) + '" aria-label="' + esc(b.name) + ', defeated ' + esc(fmtDate(rec.date)) + ' at ' + esc(fmtTime(rec.time)) + ', ' + plural(rec.attempts, 'attempt', 'attempts') + '. Edit record.">' +
+      '<span class="seal-mark" aria-hidden="true"></span>' + head + body +
+      '<span class="n-done">' + ICON_CHECK + esc(fmtDate(rec.date, true)) + ' · ' + plural(rec.attempts, 'try', 'tries') + '</span></button>';
+  }
+  function emptyHTML(g) {
+    return '<section class="panel empty"><h3>No playthrough</h3><p>Begin a new journey through ' + esc(g.title) + ' to start recording your victories.</p>' +
+      '<button class="btn primary" type="button" data-action="run-new">' + ICON_PLUS + 'Begin a Playthrough</button></section>';
+  }
+  function footHTML() {
+    var h = '<footer class="foot">';
+    if (storageOK) h += '<span class="dot" aria-hidden="true"></span>' + (isHttp ? 'Your progress is saved on this device only. Friends who open the same link get their own separate tracker.' : 'Progress is saved automatically in this browser and never leaves this device.');
+    else h += '<span class="warn">' + (isHttp ? 'This browser is blocking storage (private browsing?), so progress will be lost when you close it.' : 'This browser window is blocking local storage (for example an embedded preview or private mode), so progress will be lost when the page closes. Save the file and open it directly by double-clicking it to keep your progress.') + '</span>';
+    if (loadNote) h += '<span class="note">' + esc(loadNote) + '</span>';
+    if (loadWarning) h += '<span class="warn">' + esc(loadWarning) + '</span>';
+    h += '<div class="foot-actions"><button class="btn small ghost" type="button" data-action="menu">' + (isHttp && !isStandalone() ? 'Install, share &amp; back up' : 'Back up &amp; restore') + '</button></div>';
+    return h + '</footer>';
+  }
+  function captureScroll() {
+    Array.prototype.forEach.call(app.querySelectorAll('.tscroll'), function (el) { savedScroll[el.getAttribute('data-sec')] = el.scrollLeft; });
+  }
+  function render(opts) {
+    opts = opts || {};
+    var g = GAME_BY_ID[state.activeGame] || GAMES[0];
+    if (opts.resetScroll) savedScroll = {}; else captureScroll();
+    document.body.setAttribute('data-game', g.id);
+    if (themeMeta) themeMeta.setAttribute('content', THEME_COLOR[g.id] || '#0c0b0c');
+    syncTabs();
+    var gs = gameState(g.id), run = activeRun(gs), view = activeView(g, gs), M = metrics();
+    var h = '<div class="' + (opts.enter ? 'enter' : '') + '">' + heroHTML(g) + runbarHTML(gs, run);
+    if (!run) h += emptyHTML(g);
+    else {
+      h += viewsHTML(g, view, run) + progressHTML(g, view, run);
+      view.sections.forEach(function (s) { h += sectionHTML(g, run, s, M); });
+      if (countDefeated(view.all, run) === view.all.length) {
+        h += '<section class="panel complete"><h3>All ' + view.all.length + ' have fallen</h3><p>Every foe in ' + esc(g.views.length > 1 ? view.name : g.title) + ' is recorded for this playthrough.</p></section>';
+      }
+    }
+    h += footHTML() + '</div>';
+    app.innerHTML = h;
+    Array.prototype.forEach.call(app.querySelectorAll('.tscroll'), function (el) {
+      var id = el.getAttribute('data-sec');
+      el.scrollLeft = savedScroll[id] != null ? savedScroll[id] : Math.max(0, (el.scrollWidth - el.clientWidth) / 2);
+      el.addEventListener('scroll', function () { scrollHint(el); }, { passive: true });
+      scrollHint(el);
+    });
+    fx = { fresh: {}, defeated: null };
+    availCursor = -1;
+    if (opts.focus) { var f = app.querySelector(opts.focus); if (f) f.focus({ preventScroll: true }); }
+  }
+
+  /* =====================================================================
+     Feedback
+     ===================================================================== */
+  var toastTimer = null;
+  function toast(msg, ms) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, ms || 3200);
+  }
+  function victory(text) {
+    if (reducedMotion) return;
+    victoryEl.querySelector('span').textContent = text;
+    victoryEl.classList.remove('play'); void victoryEl.offsetWidth; victoryEl.classList.add('play');
+  }
+  victoryEl.addEventListener('animationend', function (e) { if (e.target === victoryEl) victoryEl.classList.remove('play'); });
+  function playVeil() { if (reducedMotion) return; veil.classList.remove('play'); void veil.offsetWidth; veil.classList.add('play'); }
+  function reveal(el) { if (el) el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center', inline: 'center' }); }
+
+  /* =====================================================================
+     Modals — plain buttons with click handlers (no <form> submission),
+     so saving also works inside sandboxed previews that block form submits.
+     ===================================================================== */
+  var modals = [];
+  function openModal(html, handlers) {
+    handlers = handlers || {};
+    var opener = document.activeElement;
+    var back = document.createElement('div');
+    back.className = 'modal-backdrop';
+    var id = 'mt-' + Date.now().toString(36) + modals.length;
+    back.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="' + id + '">' + html.replace('id="modal-title"', 'id="' + id + '"') + '</div>';
+    modalRoot.appendChild(back);
+    var entry = { el: back, opener: opener, handlers: handlers };
+    modals.push(entry);
+    page.inert = true; page.setAttribute('aria-hidden', 'true');
+    document.body.classList.add('modal-open');
+    var downOutside = false;
+    back.addEventListener('mousedown', function (e) { downOutside = e.target === back; });
+    back.addEventListener('click', function (e) {
+      if (e.target === back && downOutside) { closeTop(); return; }
+      var a = e.target.closest('[data-m]');
+      if (!a || !back.contains(a)) return;
+      var act = a.getAttribute('data-m');
+      if (act === 'cancel') { closeTop(); return; }
+      if (handlers.onAction) safely(function () { handlers.onAction(act, back); });
+    });
+    back.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+        e.preventDefault();
+        var p = back.querySelector('[data-m="save"]');
+        if (p) p.click();
+      }
+    });
+    if (handlers.onMount) handlers.onMount(back);
+    var first = back.querySelector('[data-focus]') || back.querySelector('input,select,button');
+    var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (first && coarse && first.tagName === 'INPUT') {   // don't throw the phone keyboard up over the sheet
+      var md = back.querySelector('.modal'); md.setAttribute('tabindex', '-1'); md.focus({ preventScroll: true });
+    } else if (first) { first.focus(); if (first.select && first.tagName === 'INPUT') { try { first.select(); } catch (e) {} } }
+    return entry;
+  }
+  function closeTop(restore) {
+    var m = modals.pop();
+    if (!m) return;
+    m.el.remove();
+    if (!modals.length) { page.inert = false; page.removeAttribute('aria-hidden'); document.body.classList.remove('modal-open'); }
+    if (restore !== false && m.opener && document.contains(m.opener) && m.opener.focus) m.opener.focus({ preventScroll: true });
+  }
+  function closeAll() { while (modals.length) closeTop(false); }
+  document.addEventListener('keydown', function (e) {
+    var top = modals[modals.length - 1];
+    if (!top) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeTop(); return; }
+    if (e.key === 'Tab') {
+      var f = Array.prototype.filter.call(top.el.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled])'), function (x) { return x.offsetParent !== null; });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (!top.el.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    }
+  });
+  function confirmDialog(o) {
+    openModal('<h2 id="modal-title">' + esc(o.title) + '</h2><p class="msg">' + o.message + '</p>' +
+      '<div class="modal-actions"><button class="btn" type="button" data-m="cancel" data-focus>Cancel</button>' +
+      '<button class="btn danger-fill" type="button" data-m="confirm">' + esc(o.confirmLabel || 'Confirm') + '</button></div>',
+      { onAction: function (act) { if (act === 'confirm') o.onConfirm(); } });
+  }
+  function safely(fn) {
+    try { fn(); }
+    catch (err) { console.error(err); toast('Something went wrong: ' + (err && err.message ? err.message : err)); }
+  }
+
+  /* ---------- Record / edit a defeat ---------- */
+  function openDefeatModal(g, b) {
+    var gs = gameState(g.id), run = activeRun(gs);
+    if (!run) return;
+    var st = status(run, b), runId = run.id, existing = run.defeats[b.key], mode = existing ? 'edit' : 'new';
+    if (st === 'sealed') { openSealedModal(g, run, b); return; }
+    var now = nowParts();
+    var html = '<h2 id="modal-title">' + (mode === 'new' ? 'Record Defeat' : 'Edit Defeat Record') + '</h2>' +
+      '<div class="sub">' + esc(displayName(b)) + '</div><p class="subloc">' + esc(b.loc) + (b.note ? ' · ' + esc(b.note) : '') + '</p>' +
+      '<div class="form-grid">' +
+      '<div class="form-row"><label for="f-date">Date</label><input id="f-date" type="date" value="' + (existing ? existing.date : now.date) + '"></div>' +
+      '<div class="form-row"><label for="f-time">Time</label><input id="f-time" type="time" value="' + (existing ? existing.time : now.time) + '"></div>' +
+      '<div class="form-row span2"><label for="f-att">Attempts</label><div class="stepper"><button class="btn" type="button" data-step="-1" aria-label="One fewer attempt">−</button>' +
+      '<input id="f-att" type="number" inputmode="numeric" min="1" max="99999" step="1" value="' + (existing ? existing.attempts : 1) + '" data-focus>' +
+      '<button class="btn" type="button" data-step="1" aria-label="One more attempt">+</button></div>' +
+      '<span class="hint">Total tries, including the victorious one.</span></div>' +
+      '<div class="form-row span2"><span class="label">Playthrough</span><div class="readonly"><span>' + esc(run.name) + '</span><span class="cyc">' + esc(cycleLabel(run)) + '</span></div></div>' +
+      '</div><p class="err" role="alert"></p><div class="modal-actions">' +
+      (mode === 'edit' ? '<button class="btn danger" type="button" data-m="remove">Remove</button><span class="spacer"></span>' : '') +
+      '<button class="btn" type="button" data-m="cancel">Cancel</button>' +
+      '<button class="btn primary" type="button" data-m="save">' + (mode === 'new' ? 'Record Defeat' : 'Save Changes') + '</button></div>';
+    openModal(html, {
+      onMount: function (el) {
+        el.addEventListener('click', function (e) {
+          var st = e.target.closest('[data-step]');
+          if (!st) return;
+          var inp = el.querySelector('#f-att'), v = parseInt(inp.value, 10);
+          inp.value = Math.min(99999, Math.max(1, (isNaN(v) ? 1 : v) + Number(st.getAttribute('data-step'))));
+        });
+      },
+      onAction: function (act, el) {
+        if (act === 'save') saveDefeat(g, b, runId, mode, el);
+        if (act === 'remove') confirmRemove(g, b, runId);
+      }
+    });
+  }
+  function saveDefeat(g, b, runId, mode, el) {
+    var err = el.querySelector('.err');
+    var dEl = el.querySelector('#f-date'), tEl = el.querySelector('#f-time'), aEl = el.querySelector('#f-att');
+    var dv = (dEl.value || '').trim(), tv = (tEl.value || '').trim().slice(0, 5), av = (aEl.value || '').trim(), an = Number(av);
+    if (!validDate(dv)) { err.textContent = 'Enter a valid date (YYYY-MM-DD).'; dEl.focus(); return; }
+    if (!validTime(tv)) { err.textContent = 'Enter a valid time (HH:MM).'; tEl.focus(); return; }
+    if (!/^\d+$/.test(av) || an < 1 || an > 99999) { err.textContent = 'Attempts must be a whole number from 1 to 99,999.'; aEl.focus(); return; }
+    var r = getRun(gameState(g.id), runId);
+    if (!r) { err.textContent = 'This playthrough no longer exists.'; return; }
+    var nowIso = new Date().toISOString();
+    if (mode === 'new') {
+      if (r.defeats[b.key]) { err.textContent = 'This defeat is already recorded for this playthrough.'; return; }   // no duplicates
+      if (!unlocked(r, b)) { err.textContent = 'This boss is still sealed in this playthrough.'; return; }
+      var before = availableSet(g, r);
+      r.defeats[b.key] = { date: dv, time: tv, attempts: an, runId: r.id, recorded: nowIso, updated: '' };
+      persist();
+      var after = availableSet(g, r), fresh = [];
+      Object.keys(after).forEach(function (k) { if (!before[k]) fresh.push(k); });
+      closeAll();
+      fx.fresh = {}; fresh.forEach(function (k) { fx.fresh[k] = 1; });
+      fx.defeated = b.key;
+      render({ focus: '[data-key="' + cssEsc(b.key) + '"]' });
+      victory(g.victory);
+      var names = fresh.map(function (k) { return displayName(g.bosses[k]); });
+      toast(displayName(b) + ' defeated.' + (names.length ? ' Unlocked: ' + listNames(names) + '.' : ''), names.length ? 4200 : 2800);
+      var firstFresh = fresh.map(function (k) { return app.querySelector('[data-key="' + cssEsc(k) + '"]'); }).filter(Boolean)[0];
+      if (firstFresh) setTimeout(function () { firstFresh.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'nearest' }); }, 350);
+    } else {
+      var rec = r.defeats[b.key];
+      if (!rec) { err.textContent = 'This record no longer exists.'; return; }
+      rec.date = dv; rec.time = tv; rec.attempts = an; rec.updated = nowIso;
+      persist();
+      closeAll();
+      render({ focus: '[data-key="' + cssEsc(b.key) + '"]' });
+      toast('Record for ' + displayName(b) + ' updated.');
+    }
+  }
+  function confirmRemove(g, b, runId) {
+    var r = getRun(gameState(g.id), runId);
+    if (!r || !r.defeats[b.key]) return;
+    var deps = dependentsDefeated(g, r, b.key);
+    var depNames = deps.map(function (k) { return displayName(g.bosses[k]); });
+    confirmDialog({
+      title: 'Remove this defeat?',
+      message: 'The record for <strong>' + esc(displayName(b)) + '</strong> in <strong>' + esc(r.name) + '</strong> will be erased.' +
+        (deps.length ? ' These later defeats depend on it and will be removed too, sealing them again: <strong>' + esc(listNames(depNames)) + '</strong>.' : '') +
+        ' This cannot be undone.',
+      confirmLabel: deps.length ? 'Remove ' + (deps.length + 1) + ' Records' : 'Remove Record',
+      onConfirm: function () {
+        delete r.defeats[b.key];
+        deps.forEach(function (k) { delete r.defeats[k]; });
+        persist(); closeAll();
+        render({ focus: '[data-key="' + cssEsc(b.key) + '"]' });
+        toast(deps.length ? plural(deps.length + 1, 'record', 'records') + ' removed.' : 'Record removed.');
+      }
+    });
+  }
+  function openSealedModal(g, run, b) {
+    var items = b.req.map(function (k) {
+      var r = g.bosses[k], st = status(run, r);
+      var label = st === 'sealed' ? 'Sealed foe No. ' + r.num + (r.view !== b.view ? ' · ' + r.view.name : r.section !== b.section ? ' · ' + r.section.name : '') : displayName(r);
+      return '<li class="' + (st === 'defeated' ? 'ok' : '') + '"><span>' + esc(label) + '</span><span class="st">' + (st === 'defeated' ? 'Defeated' : st === 'available' ? 'Not yet defeated' : 'Sealed') + '</span></li>';
+    }).join('');
+    openModal('<h2 id="modal-title">Sealed · No. ' + b.num + '</h2><p class="msg">This foe stays hidden until ' + (b.req.length > 1 ? 'all of these bosses are' : 'this boss is') + ' defeated in <strong>' + esc(run.name) + '</strong>:</p>' +
+      '<ul class="reqs">' + items + '</ul><div class="modal-actions"><button class="btn" type="button" data-m="cancel" data-focus>Close</button></div>');
+  }
+  function cssEsc(s) { return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\]/g, '\\$&'); }
+
+  /* ---------- Playthroughs ---------- */
+  function openRunModal(mode) {
+    var g = GAME_BY_ID[state.activeGame], gs = gameState(g.id);
+    var run = mode === 'edit' ? activeRun(gs) : null;
+    if (mode === 'edit' && !run) return;
+    var runId = run ? run.id : null;
+    var cycle = run ? run.cycle : 'NG';
+    var opts = CYCLES.map(function (c) { return '<option value="' + c + '"' + (c === cycle ? ' selected' : '') + '>' + (c === 'custom' ? 'Custom…' : c) + '</option>'; }).join('');
+    var html = '<h2 id="modal-title">' + (mode === 'new' ? 'New Playthrough' : 'Edit Playthrough') + '</h2><div class="sub">' + esc(g.title) + '</div><p class="subloc"></p>' +
+      '<div class="form-grid">' +
+      '<div class="form-row span2"><label for="f-name">Run name</label><input id="f-name" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Pure strength, bow-only, blind run" value="' + esc(run ? run.name : 'Playthrough ' + (gs.runs.length + 1)) + '" data-focus></div>' +
+      '<div class="form-row"><label for="f-cycle">New Game cycle</label><div class="select-wrap"><select id="f-cycle">' + opts + '</select></div></div>' +
+      '<div class="form-row" id="custom-row"' + (cycle === 'custom' ? '' : ' hidden') + '><label for="f-custom">Custom cycle</label><input id="f-custom" type="text" maxlength="24" autocomplete="off" placeholder="e.g. NG+12" value="' + esc(run ? run.custom : '') + '"></div>' +
+      '</div>' + (mode === 'new' ? '<p class="hint" style="margin:14px 0 0">A new playthrough starts with its own sealed skill tree. Other playthroughs are unaffected.</p>' : '<p class="hint" style="margin:14px 0 0">Only the name and cycle change. Every recorded defeat in this playthrough is kept.</p>') +
+      '<p class="err" role="alert"></p><div class="modal-actions"><button class="btn" type="button" data-m="cancel">Cancel</button>' +
+      '<button class="btn primary" type="button" data-m="save">' + (mode === 'new' ? 'Begin Playthrough' : 'Save Changes') + '</button></div>';
+    openModal(html, {
+      onMount: function (el) {
+        var sel = el.querySelector('#f-cycle'), row = el.querySelector('#custom-row');
+        sel.addEventListener('change', function () { row.hidden = sel.value !== 'custom'; if (!row.hidden) el.querySelector('#f-custom').focus(); });
+      },
+      onAction: function (act, el) {
+        if (act !== 'save') return;
+        var err = el.querySelector('.err');
+        var nv = el.querySelector('#f-name').value.trim().replace(/\s+/g, ' ');
+        var cv = el.querySelector('#f-cycle').value;
+        var xv = el.querySelector('#f-custom').value.trim().replace(/\s+/g, ' ');
+        if (!nv) { err.textContent = 'Give this playthrough a name.'; el.querySelector('#f-name').focus(); return; }
+        if (CYCLES.indexOf(cv) < 0) cv = 'NG';
+        if (cv === 'custom' && !xv) { err.textContent = 'Enter a label for the custom cycle.'; el.querySelector('#f-custom').focus(); return; }
+        if (cv !== 'custom') xv = '';
+        var gsNow = gameState(g.id);
+        if (mode === 'new') {
+          var r = makeRun(nv.slice(0, 40), cv, xv.slice(0, 24));
+          gsNow.runs.push(r); gsNow.activeRun = r.id;
+          persist(); closeAll();
+          render({ focus: '#run-select', resetScroll: true });
+          toast('“' + r.name + '” begins. Only the first foes are revealed.');
+        } else {
+          var cur = getRun(gsNow, runId);
+          if (!cur) { err.textContent = 'This playthrough no longer exists.'; return; }
+          cur.name = nv.slice(0, 40); cur.cycle = cv; cur.custom = xv.slice(0, 24);   // defeats untouched
+          persist(); closeAll();
+          render({ focus: '#run-select' });
+          toast('Playthrough updated. All ' + plural(Object.keys(cur.defeats).length, 'record was', 'records were') + ' kept.');
+        }
+      }
+    });
+  }
+  function confirmReset() {
+    var g = GAME_BY_ID[state.activeGame], gs = gameState(g.id), run = activeRun(gs);
+    if (!run) return;
+    var n = countDefeated(g.all, run);
+    if (!n) { toast('This playthrough has no recorded defeats yet.'); return; }
+    var runId = run.id;
+    confirmDialog({
+      title: 'Reset this playthrough?',
+      message: 'All <strong>' + plural(n, 'recorded defeat', 'recorded defeats') + '</strong> in <strong>' + esc(run.name) + '</strong> (' + esc(cycleLabel(run)) + ') will be erased and the skill tree sealed again. Other playthroughs are unaffected. This cannot be undone.',
+      confirmLabel: 'Reset Progress',
+      onConfirm: function () {
+        var r = getRun(gameState(g.id), runId);
+        if (r) { r.defeats = {}; delete r.legacy; }
+        persist(); closeAll();
+        render({ focus: '[data-action="run-reset"]' });
+        toast('Progress reset. The chronicle begins anew.');
+      }
+    });
+  }
+  function confirmDelete() {
+    var g = GAME_BY_ID[state.activeGame], gs = gameState(g.id), run = activeRun(gs);
+    if (!run) return;
+    var n = countDefeated(g.all, run), runId = run.id;
+    confirmDialog({
+      title: 'Delete this playthrough?',
+      message: '<strong>' + esc(run.name) + '</strong> (' + esc(cycleLabel(run)) + ')' + (n ? ' and its <strong>' + plural(n, 'defeat record', 'defeat records') + '</strong>' : '') + ' will be permanently deleted. Other playthroughs are unaffected. This cannot be undone.',
+      confirmLabel: 'Delete Playthrough',
+      onConfirm: function () {
+        var gsNow = gameState(g.id);
+        gsNow.runs = gsNow.runs.filter(function (r) { return r.id !== runId; });
+        if (gsNow.activeRun === runId) gsNow.activeRun = gsNow.runs[0] ? gsNow.runs[0].id : null;
+        persist(); closeAll();
+        render({ focus: gsNow.runs.length ? '#run-select' : '[data-action="run-new"]', resetScroll: true });
+        toast('Playthrough deleted.');
+      }
+    });
+  }
+
+  /* =====================================================================
+     App shell — install, share, backup & restore, offline support.
+     Progress always stays in this browser's localStorage; nothing is uploaded.
+     ===================================================================== */
+  function isStandalone() { return !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true); }
+  function isIOS() { var ua = navigator.userAgent || ''; return /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function installAvailable() { return isHttp && !isStandalone() && (!!deferredInstall || isIOS()); }
+  function updateInstallUI() { if (installBtn) installBtn.hidden = !installAvailable(); }
+  function appUrl() { return location.href.split('#')[0].split('?')[0]; }
+  function centerTab(gid, smooth) {
+    var t = document.getElementById('tab-' + gid);
+    if (!t) return;
+    var left = Math.max(0, t.offsetLeft - (tabsEl.clientWidth - t.offsetWidth) / 2);
+    if (tabsEl.scrollTo) tabsEl.scrollTo({ left: left, behavior: smooth && !reducedMotion ? 'smooth' : 'auto' }); else tabsEl.scrollLeft = left;
+  }
+  function scrollHint(el) {
+    var wrap = el.parentNode, sec = el.closest('.tsec'), max = el.scrollWidth - el.clientWidth;
+    wrap.classList.toggle('fade-l', el.scrollLeft > 4);
+    wrap.classList.toggle('fade-r', el.scrollLeft < max - 4);
+    if (sec) sec.classList.toggle('scrollable', max > 4);
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; updateInstallUI(); });
+  window.addEventListener('appinstalled', function () { deferredInstall = null; updateInstallUI(); toast('Installed. Open Boss Tracker from your home screen or app list.', 4200); });
+  function startInstall() {
+    if (deferredInstall) {
+      var ev = deferredInstall;
+      deferredInstall = null;
+      ev.prompt();
+      if (ev.userChoice) ev.userChoice.then(updateInstallUI, updateInstallUI);
+      updateInstallUI();
+      return;
+    }
+    var steps = isIOS()
+      ? '<ol class="steps"><li>Open this page in <strong>Safari</strong>.</li><li>Tap <strong>Share</strong>. If you don\u2019t see it, tap <strong>⋯</strong> beside the address bar first, then Share.</li><li>Scroll down and choose <strong>Add to Home Screen</strong>. Keep <strong>Open as Web App</strong> switched on, then tap <strong>Add</strong>.</li></ol>'
+      : '<ol class="steps"><li>Open your browser menu (<strong>⋮</strong> in Chrome or Edge).</li><li>Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li><li>Confirm. The tracker opens in its own window and works offline.</li></ol>';
+    openModal('<h2 id="modal-title">Install the tracker</h2>' + steps + '<p class="hint" style="margin-top:12px">Installed or not, your progress stays on this device only.</p>' +
+      '<div class="modal-actions"><button class="btn" type="button" data-m="cancel" data-focus>Done</button></div>');
+  }
+
+  function shareApp() {
+    var url = appUrl();
+    if (navigator.share) {
+      navigator.share({ title: 'Soulsborne Boss Tracker', text: 'A spoiler-free boss skill tree for the Soulsborne games. Your progress stays on your own device.', url: url }).catch(function () {});
+      return;
+    }
+    openModal('<h2 id="modal-title">Share the tracker</h2><p class="msg">Send this link to friends. It shares the app only, never your progress. Each person gets their own tracker.</p>' +
+      '<div class="copy-field"><input id="share-url" type="text" readonly value="' + esc(url) + '"><button class="btn primary" type="button" data-m="copy">Copy</button></div>' +
+      '<div class="modal-actions"><button class="btn" type="button" data-m="cancel" data-focus>Done</button></div>', {
+      onAction: function (act, el) {
+        if (act !== 'copy') return;
+        var input = el.querySelector('#share-url'), done = function () { toast('Link copied.'); };
+        input.focus(); input.select();
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, function () { try { document.execCommand('copy'); done(); } catch (e) {} });
+        else { try { document.execCommand('copy'); done(); } catch (e) {} }
+      }
+    });
+  }
+
+  function summarize(s) {
+    var out = { games: 0, runs: 0, defeats: 0 };
+    Object.keys(s.games || {}).forEach(function (gid) {
+      var g = s.games[gid];
+      if (g.runs.length) out.games++;
+      out.runs += g.runs.length;
+      g.runs.forEach(function (r) { out.defeats += Object.keys(r.defeats).length; });
+    });
+    return out;
+  }
+  function downloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  }
+  function exportBackup() {
+    var name = 'soulsborne-tracker-backup-' + nowParts().date + '.json';
+    var payload = { app: BACKUP_APP, kind: 'backup', format: 2, exportedAt: new Date().toISOString(), data: state };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    if (isIOS() && navigator.canShare && typeof File === 'function') {   // iPhone: hand the file to the share sheet ("Save to Files")
+      try {
+        var file = new File([blob], name, { type: 'application/json' });
+        if (navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: 'Soulsborne Boss Tracker backup' })
+            .then(function () { toast('Backup ready. Choose “Save to Files” to keep it.'); })
+            .catch(function (err) { if (!err || err.name !== 'AbortError') downloadBlob(blob, name); });
+          return;
+        }
+      } catch (e) { /* fall back to a download */ }
+    }
+    downloadBlob(blob, name);
+    toast('Backup saved as ' + name + '.');
+  }
+  function chooseBackupFile() {
+    var input = document.createElement('input');
+    input.type = 'file'; input.accept = '.json,application/json'; input.style.display = 'none';
+    input.addEventListener('change', function () {
+      var f = input.files && input.files[0];
+      input.remove();
+      if (!f) return;
+      if (f.size > 5 * 1024 * 1024) { toast('That file is too large to be a tracker backup.'); return; }
+      var reader = new FileReader();
+      reader.onload = function () { safely(function () { reviewImport(String(reader.result || '')); }); };
+      reader.onerror = function () { toast('That file could not be read.'); };
+      reader.readAsText(f);
+    });
+    document.body.appendChild(input);
+    input.click();
+  }
+  // Accepts a backup file, a raw v2 save, or an old v1 save (migrated with the same rules as on start-up).
+  function parseBackup(text) {
+    var raw = JSON.parse(text);
+    if (raw && raw.app === BACKUP_APP && raw.data) raw = raw.data;
+    if (!raw || typeof raw !== 'object' || !raw.games || typeof raw.games !== 'object') throw new Error('Not a tracker backup');
+    var isV1 = raw.v === 1 || Object.keys(raw.games).some(function (gid) { var g = raw.games[gid]; return g && g.activeCat && !g.activeView; });
+    return sanitize(isV1 ? migrateV1(raw).state : raw);
+  }
+  function reviewImport(text) {
+    var incoming;
+    try { incoming = parseBackup(text); } catch (e) { toast('That file isn’t a Soulsborne Boss Tracker backup.', 4200); return; }
+    var inc = summarize(incoming), cur = summarize(state);
+    if (!inc.runs) { toast('That backup has no playthroughs in it.'); return; }
+    openModal('<h2 id="modal-title">Restore backup?</h2><p class="msg">The file holds <strong>' + plural(inc.runs, 'playthrough', 'playthroughs') + '</strong> across ' + plural(inc.games, 'game', 'games') +
+      ' with <strong>' + plural(inc.defeats, 'defeat record', 'defeat records') + '</strong>.</p>' +
+      '<p class="msg"><strong>Merge</strong> adds its playthroughs and records to yours and never deletes anything. <strong>Replace</strong> swaps your current progress (' + plural(cur.defeats, 'record', 'records') + ') for the backup.</p>' +
+      '<div class="modal-actions"><button class="btn" type="button" data-m="cancel">Cancel</button><button class="btn danger" type="button" data-m="replace">Replace</button>' +
+      '<button class="btn primary" type="button" data-m="merge" data-focus>Merge</button></div>', {
+      onAction: function (act) {
+        if (act === 'merge') {
+          var added = mergeState(incoming);
+          finishImport('Backup merged: ' + plural(added.runs, 'playthrough', 'playthroughs') + ' and ' + plural(added.defeats, 'record', 'records') + ' added.');
+        } else if (act === 'replace') {
+          confirmDialog({
+            title: 'Replace all progress?',
+            message: 'Your current progress will be replaced by the backup. A safety copy of what you have now is kept in this browser.',
+            confirmLabel: 'Replace Progress',
+            onConfirm: function () { snapshot(); var keep = state.activeGame; state = incoming; if (!GAME_BY_ID[state.activeGame]) state.activeGame = keep; finishImport('Backup restored.'); }
+          });
+        }
+      }
+    });
+  }
+  function snapshot() { if (storageOK) { try { window.localStorage.setItem(STORAGE_KEY + '.before-import', JSON.stringify(state)); } catch (e) {} } }
+  function isUntouchedStarter(r) { return r.name === 'First Journey' && r.cycle === 'NG' && !Object.keys(r.defeats).length; }
+  function mergeState(incoming) {
+    snapshot();
+    var added = { runs: 0, defeats: 0 };
+    Object.keys(incoming.games).forEach(function (gid) {
+      var src = incoming.games[gid], dst = state.games[gid];
+      if (!dst) {
+        state.games[gid] = src;
+        added.runs += src.runs.length;
+        src.runs.forEach(function (r) { added.defeats += Object.keys(r.defeats).length; });
+        return;
+      }
+      if (src.runs.length) {   // drop the empty auto-created "First Journey" so imports don't leave clutter
+        var before = dst.runs.length;
+        dst.runs = dst.runs.filter(function (r) { return !isUntouchedStarter(r) || getRun(src, r.id); });
+        if (dst.runs.length !== before && !getRun(dst, dst.activeRun)) dst.activeRun = null;
+      }
+      src.runs.forEach(function (r) {
+        var mine = getRun(dst, r.id);
+        if (!mine) { dst.runs.push(r); added.runs++; added.defeats += Object.keys(r.defeats).length; return; }
+        Object.keys(r.defeats).forEach(function (k) { if (!mine.defeats[k]) { mine.defeats[k] = r.defeats[k]; mine.defeats[k].runId = mine.id; added.defeats++; } });
+        if (r.legacy) { mine.legacy = mine.legacy || {}; Object.keys(r.legacy).forEach(function (k) { if (!mine.legacy[k]) mine.legacy[k] = r.legacy[k]; }); }
+      });
+      if (!dst.activeRun && dst.runs[0]) dst.activeRun = (getRun(dst, src.activeRun) ? src.activeRun : dst.runs[0].id);
+    });
+    return added;
+  }
+  function finishImport(msg) {
+    state = sanitize(state);
+    persist(); closeAll();
+    render({ resetScroll: true });
+    toast(msg, 4200);
+  }
+
+  var ICON_INSTALL = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="2.5" width="10" height="15" rx="2"/><path d="M10 6v6M7.5 9.5 10 12l2.5-2.5M8.5 15h3"/></svg>';
+  var ICON_SHARE = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="15" cy="4.5" r="2"/><circle cx="5" cy="10" r="2"/><circle cx="15" cy="15.5" r="2"/><path d="m6.8 9 6.4-3.5M6.8 11l6.4 3.5"/></svg>';
+  var ICON_EXPORT = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5M3.5 13v3.5h13V13"/></svg>';
+  var ICON_IMPORT = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 12V3M6.5 6.5 10 3l3.5 3.5M3.5 13v3.5h13V13"/></svg>';
+  function menuItem(act, icon, title, desc) { return '<button class="menu-item" type="button" data-m="' + act + '">' + icon + '<span><b>' + title + '</b><small>' + desc + '</small></span></button>'; }
+  function openAppMenu() {
+    var c = summarize(state), items = '';
+    if (isHttp && !isStandalone()) items += menuItem('install', ICON_INSTALL, 'Install app', 'Add it to your home screen. It opens full-screen and works offline.');
+    if (isHttp) items += menuItem('share', ICON_SHARE, 'Share app link', 'Friends get their own empty tracker. Your progress is never shared.');
+    items += menuItem('export', ICON_EXPORT, 'Export backup', 'Save your ' + plural(c.runs, 'playthrough', 'playthroughs') + ' and ' + plural(c.defeats, 'record', 'records') + ' as a file.');
+    items += menuItem('import', ICON_IMPORT, 'Import backup', 'Restore a backup, or bring progress over from another device or browser.');
+    var status = !storageOK ? 'Storage is blocked in this window, so progress will not be kept.'
+      : 'Progress is stored only in this browser on this device' + (storagePersisted ? ', protected from automatic clean-up.' : '.') + (isStandalone() ? ' Running as an installed app.' : '');
+    openModal('<h2 id="modal-title">Soulsborne Boss Tracker</h2><div class="menu-list">' + items + '</div><p class="store-status">' + status + '</p>' +
+      '<div class="modal-actions"><button class="btn" type="button" data-m="cancel">Close</button></div>', {
+      onAction: function (act) {
+        if (act === 'install') { closeTop(false); startInstall(); }
+        else if (act === 'share') { closeTop(false); shareApp(); }
+        else if (act === 'export') exportBackup();
+        else if (act === 'import') { closeTop(false); chooseBackupFile(); }
+      }
+    });
+  }
+  if (menuBtn) menuBtn.addEventListener('click', function () { safely(openAppMenu); });
+  if (installBtn) installBtn.addEventListener('click', function () { safely(startInstall); });
+
+  function registerServiceWorker() {
+    if (!isHttp || !('serviceWorker' in navigator)) return;   // file:// keeps working as before, just without offline caching
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('./sw.js').then(function (reg) {
+      // Look for a newer version on launch and whenever the app comes back to the foreground
+      // (installed apps on phones are usually resumed, not reloaded).
+      var check = function () { if (navigator.onLine !== false) reg.update().catch(function () {}); };
+      if (hadController) check();
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });
+    }).catch(function (err) { console.warn('[tracker] offline support unavailable:', err && err.message); });
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (hadController) toast('The tracker was updated. Your progress is untouched.', 3600);
+      hadController = true;
+    });
+  }
+  function requestPersistence() {
+    if (!isHttp || !navigator.storage || !navigator.storage.persisted) return;
+    navigator.storage.persisted()
+      .then(function (p) { return p || (navigator.storage.persist ? navigator.storage.persist() : false); })
+      .then(function (p) { storagePersisted = !!p; })
+      .catch(function () {});
+  }
+  window.addEventListener('offline', function () { if (isHttp) toast('You’re offline. The tracker keeps working and saving on this device.', 3600); });
+
+  /* =====================================================================
+     Navigation & events
+     ===================================================================== */
+  function switchGame(gid, focusTab) {
+    if (!GAME_BY_ID[gid] || gid === state.activeGame) return;
+    state.activeGame = gid;
+    persist(); playVeil();
+    render({ enter: true, resetScroll: true });
+    window.scrollTo(0, 0);
+    var t = document.getElementById('tab-' + gid);
+    if (t && focusTab) t.focus({ preventScroll: true });
+    centerTab(gid, true);
+  }
+  tabsEl.addEventListener('click', function (e) { var t = e.target.closest('.tab'); if (t) safely(function () { switchGame(t.getAttribute('data-game'), false); }); });
+  tabsEl.addEventListener('keydown', function (e) {
+    var keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+    if (keys.indexOf(e.key) < 0) return;
+    e.preventDefault();
+    var ids = GAMES.map(function (g) { return g.id; }), i = ids.indexOf(state.activeGame);
+    if (e.key === 'ArrowLeft') i = (i - 1 + ids.length) % ids.length;
+    if (e.key === 'ArrowRight') i = (i + 1) % ids.length;
+    if (e.key === 'Home') i = 0;
+    if (e.key === 'End') i = ids.length - 1;
+    switchGame(ids[i], true);
+  });
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-action]');
+    if (!el || !app.contains(el)) return;
+    safely(function () {
+      var a = el.getAttribute('data-action'), g = GAME_BY_ID[state.activeGame], gs = gameState(g.id);
+      if (a === 'node') {
+        var b = g.bosses[el.getAttribute('data-key')], run = activeRun(gs);
+        if (b && run) openDefeatModal(g, b);
+      } else if (a === 'view') {
+        var vid = el.getAttribute('data-view');
+        if (gs.activeView !== vid) { gs.activeView = vid; persist(); render({ resetScroll: true, focus: '[data-action="view"][data-view="' + vid + '"]' }); }
+      } else if (a === 'jump-sec') {
+        var sec = document.getElementById('sec-' + el.getAttribute('data-sec'));
+        if (sec) sec.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      } else if (a === 'next-available') {
+        var list = Array.prototype.slice.call(app.querySelectorAll('.node.st-available'));
+        list.sort(function (x, y) { return (x.classList.contains('t-opt') ? 1 : 0) - (y.classList.contains('t-opt') ? 1 : 0); });
+        if (!list.length) return;
+        availCursor = (availCursor + 1) % list.length;
+        reveal(list[availCursor]);
+        list[availCursor].focus({ preventScroll: true });
+      } else if (a === 'run-new') openRunModal('new');
+      else if (a === 'run-edit') openRunModal('edit');
+      else if (a === 'run-reset') confirmReset();
+      else if (a === 'run-delete') confirmDelete();
+      else if (a === 'menu') openAppMenu();
+    });
+  });
+  app.addEventListener('change', function (e) {
+    if (e.target.getAttribute('data-change') !== 'run') return;
+    safely(function () {
+      var gs = gameState(state.activeGame), id = e.target.value;
+      if (getRun(gs, id) && gs.activeRun !== id) {
+        gs.activeRun = id; persist();
+        render({ focus: '#run-select' });
+        var r = activeRun(gs);
+        toast('Now tracking “' + r.name + '” · ' + cycleLabel(r));
+      }
+    });
+  });
+  window.addEventListener('storage', function (e) {   // keep several open tabs in sync
+    if (e.key !== STORAGE_KEY || e.newValue == null) return;
+    try { state = sanitize(JSON.parse(e.newValue)); render(); } catch (err) { /* ignore */ }
+  });
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      var c = compactMode();
+      if (c !== lastCompact) { lastCompact = c; render({ resetScroll: true }); }   // node sizes change: redraw nodes + connectors together
+      else Array.prototype.forEach.call(app.querySelectorAll('.tscroll'), scrollHint);
+      centerTab(state.activeGame, false);
+    }, 150);
+  });
+
+  /* =====================================================================
+     Atmosphere & boot
+     ===================================================================== */
+  function buildMotes() {
+    if (reducedMotion) return;
+    var wrap = document.getElementById('motes'), h = '';
+    for (var i = 0; i < 18; i++) {
+      var size = (Math.random() * 2.2 + 1.2).toFixed(1);
+      h += '<span style="left:' + (Math.random() * 100).toFixed(2) + '%;width:' + size + 'px;height:' + size + 'px;animation-duration:' + (Math.random() * 22 + 20).toFixed(1) +
+        's;animation-delay:-' + (Math.random() * 40).toFixed(1) + 's;--dx:' + Math.round(Math.random() * 120 - 60) + 'px"></span>';
+    }
+    wrap.innerHTML = h;
+  }
+  load();
+  buildTabs();
+  buildMotes();
+  render({ enter: true, resetScroll: true });
+  centerTab(state.activeGame, false);
+  updateInstallUI();
+  registerServiceWorker();
+  requestPersistence();
+  if (loadWarning) toast(loadWarning, 5000);
+  else if (loadNote) toast(loadNote, 5000);
+  else if (!storageOK) toast(isHttp ? 'This browser is blocking storage, so progress won’t be kept.' : 'Local storage is blocked here — open the saved file directly to keep progress.', 5000);
+})();
+</script>
+</body>
+</html>
